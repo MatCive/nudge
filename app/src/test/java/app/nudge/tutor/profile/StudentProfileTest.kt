@@ -20,6 +20,7 @@ class StudentProfileTest {
         largerText = true,
         shortSentences = true,
         autoReadAloud = true,
+        speechRate = 1.2f,
         notes = "Va incoraggiata",
         dailyQuestionLimit = 40,
     )
@@ -44,6 +45,7 @@ class StudentProfileTest {
         assertFalse(json.has("largerText"))
         assertFalse(json.has("dailyQuestionLimit"))
         assertFalse(json.has("birthYear"))
+        assertFalse(json.has("speechRate"))
     }
 
     @Test

@@ -3,6 +3,7 @@ package app.nudge.tutor.ui
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
 import android.graphics.Color as AndroidColor
+import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -38,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,6 +57,8 @@ import app.nudge.tutor.tutor.ChatMessage
 import app.nudge.tutor.tutor.MessageState
 import app.nudge.tutor.tutor.Role
 import app.nudge.tutor.tutor.TutorError
+import app.nudge.tutor.voice.ConversationState
+import app.nudge.tutor.voice.DictationState
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -67,6 +71,7 @@ fun ChatScreen(
     connected: Boolean,
     setupDone: Boolean,
     largerText: Boolean,
+    voice: VoiceUi,
     onSend: (String) -> Unit,
     onStop: () -> Unit,
     onRetry: () -> Unit,
@@ -89,6 +94,11 @@ fun ChatScreen(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 8.dp).weight(1f),
                 )
+                if (voice.available) {
+                    TextButton(onClick = voice.onConversationToggle, enabled = connected && setupDone) {
+                        Text(stringResource(if (voice.conversation == ConversationState.OFF) R.string.voice_conversation_start else R.string.voice_conversation_stop))
+                    }
+                }
                 TextButton(onClick = { if (messages.isEmpty()) onNewConversation() else confirmNew = true }, enabled = messages.isNotEmpty()) {
                     Text(stringResource(R.string.chat_new))
                 }
@@ -100,7 +110,7 @@ fun ChatScreen(
                 NotConnectedCard(if (!connected) R.string.chat_not_connected else R.string.chat_setup_needed, onConnect)
             }
 
-            ConversationView(messages = messages, largerText = largerText, modifier = Modifier.weight(1f).fillMaxWidth())
+            ConversationView(messages = messages, largerText = largerText, speakingId = voice.speakingId, onRead = voice.onRead, modifier = Modifier.weight(1f).fillMaxWidth())
 
             val last = messages.lastOrNull()
             if (!busy && last?.state == MessageState.ERROR && last.error != TutorError.NOT_CONNECTED &&
@@ -115,6 +125,22 @@ fun ChatScreen(
                 PendingImages(pendingImages, onRemoveImage)
             }
 
+            val dictationError: String? = when (voice.dictation) {
+                DictationState.NoSpeech -> stringResource(R.string.voice_no_speech)
+                DictationState.Unavailable -> stringResource(R.string.voice_unavailable)
+                DictationState.Failed -> stringResource(R.string.voice_failed)
+                else -> null
+            }
+            val listeningPartial = (voice.dictation as? DictationState.Listening)?.partial
+            val placeholder = when {
+                listeningPartial != null -> listeningPartial.ifEmpty { stringResource(R.string.voice_listening) }
+                pendingImages.isNotEmpty() -> stringResource(R.string.chat_hint_with_image)
+                else -> stringResource(R.string.chat_hint)
+            }
+
+            if (voice.conversation != ConversationState.OFF) {
+                ConversationBanner(voice)
+            } else {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(12.dp),
                 verticalAlignment = Alignment.Bottom,
@@ -124,11 +150,23 @@ fun ChatScreen(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = {
-                        Text(stringResource(if (pendingImages.isNotEmpty()) R.string.chat_hint_with_image else R.string.chat_hint))
+                    placeholder = { Text(placeholder) },
+                    supportingText = if (dictationError != null) {
+                        { Text(dictationError) }
+                    } else {
+                        null
                     },
                     maxLines = 5,
                 )
+                if (voice.available) {
+                    val listening = voice.dictation is DictationState.Listening
+                    OutlinedButton(
+                        onClick = { voice.onMic { heard -> input = listOf(input.trim(), heard).filter { it.isNotEmpty() }.joinToString(" ") } },
+                        modifier = Modifier.heightIn(min = 56.dp),
+                    ) {
+                        Text(stringResource(if (listening) R.string.voice_mic_done else R.string.voice_mic))
+                    }
+                }
                 if (busy) {
                     OutlinedButton(onClick = onStop, modifier = Modifier.heightIn(min = 56.dp)) {
                         Text(stringResource(R.string.chat_stop))
@@ -146,6 +184,7 @@ fun ChatScreen(
                     }
                 }
             }
+            }
         }
     }
 
@@ -162,6 +201,52 @@ fun ChatScreen(
             },
             dismissButton = { TextButton(onClick = { confirmNew = false }) { Text(stringResource(R.string.panel_cancel)) } },
         )
+    }
+}
+
+/** Voice state and actions for the chat (phase 5). */
+class VoiceUi(
+    val available: Boolean,
+    val dictation: DictationState,
+    val conversation: ConversationState,
+    val speakingId: Long?,
+    /** Starts dictation (or ends it if listening); the callback receives the text. */
+    val onMic: ((String) -> Unit) -> Unit,
+    val onRead: (Long) -> Unit,
+    val onConversationToggle: () -> Unit,
+    val onConversationResume: () -> Unit,
+)
+
+@Composable
+private fun ConversationBanner(voice: VoiceUi) {
+    Card(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            val listening = voice.dictation as? DictationState.Listening
+            Text(
+                text = when (voice.conversation) {
+                    ConversationState.LISTENING -> listening?.partial?.takeIf { it.isNotEmpty() } ?: stringResource(R.string.voice_state_listening)
+                    ConversationState.THINKING -> stringResource(R.string.voice_state_thinking)
+                    ConversationState.SPEAKING -> stringResource(R.string.voice_state_speaking)
+                    ConversationState.PAUSED -> stringResource(R.string.voice_state_paused)
+                    ConversationState.OFF -> ""
+                },
+                style = MaterialTheme.typography.titleMedium,
+                color = if (voice.conversation == ConversationState.LISTENING) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            if (voice.conversation == ConversationState.PAUSED) {
+                Button(onClick = voice.onConversationResume, modifier = Modifier.heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.voice_talk))
+                }
+            }
+            OutlinedButton(onClick = voice.onConversationToggle, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.chat_stop))
+            }
+        }
     }
 }
 
@@ -205,7 +290,7 @@ private fun PendingImages(images: List<ChatImage>, onRemove: (Long) -> Unit) {
 
 /** JSON for chat.js: the messages with the texts the student should see. */
 @Composable
-private fun conversationJson(messages: List<ChatMessage>, largerText: Boolean): String {
+private fun conversationJson(messages: List<ChatMessage>, largerText: Boolean, speakingId: Long?): String {
     val notes = mapOf(
         TutorError.NOT_CONNECTED to stringResource(R.string.chat_error_not_connected),
         TutorError.NO_CONSENT to stringResource(R.string.chat_setup_needed),
@@ -221,6 +306,8 @@ private fun conversationJson(messages: List<ChatMessage>, largerText: Boolean): 
         TutorError.GENERIC to stringResource(R.string.chat_error_generic),
     )
     val empty = stringResource(R.string.chat_empty)
+    val listen = stringResource(R.string.voice_listen)
+    val stop = stringResource(R.string.chat_stop)
     return remember(messages, notes, empty, largerText) {
         val array = JSONArray()
         for (m in messages) {
@@ -236,15 +323,24 @@ private fun conversationJson(messages: List<ChatMessage>, largerText: Boolean): 
                     .put("note", m.error?.let { notes[it] } ?: ""),
             )
         }
-        JSONObject().put("messages", array).put("empty", empty).put("textScale", if (largerText) 1.25 else 1.0).toString()
+        JSONObject().put("messages", array).put("empty", empty).put("textScale", if (largerText) 1.25 else 1.0)
+            .put("listenLabel", listen).put("stopLabel", stop).put("speakingId", speakingId ?: JSONObject.NULL).toString()
     }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun ConversationView(messages: List<ChatMessage>, largerText: Boolean, modifier: Modifier = Modifier) {
+private fun ConversationView(
+    messages: List<ChatMessage>,
+    largerText: Boolean,
+    speakingId: Long?,
+    onRead: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(false) }
+    val currentOnRead by rememberUpdatedState(onRead)
+    val currentSpeaking by rememberUpdatedState(speakingId)
     val webView = remember {
         WebView(context).apply {
             setBackgroundColor(AndroidColor.TRANSPARENT)
@@ -257,13 +353,23 @@ private fun ConversationView(messages: List<ChatMessage>, largerText: Boolean, m
                     ready = true
                 }
             }
+            // Only our own page is ever loaded (navigation is blocked), so the bridge is safe.
+            addJavascriptInterface(
+                object {
+                    @JavascriptInterface
+                    fun read(id: String) {
+                        id.toLongOrNull()?.let { messageId -> post { currentOnRead(messageId) } }
+                    }
+                },
+                "NudgeBridge",
+            )
             loadUrl("file:///android_asset/chat/index.html")
         }
     }
     // Rendering the whole conversation is cheap but resets the scroll; while an answer streams,
     // only that message is updated.
     val structure = remember { arrayOfNulls<List<Pair<Long, MessageState>>>(1) }
-    val json = conversationJson(messages, largerText)
+    val json = conversationJson(messages, largerText, speakingId)
     LaunchedEffect(ready, json) {
         if (!ready) return@LaunchedEffect
         val shape = messages.map { it.id to it.state }
@@ -273,8 +379,12 @@ private fun ConversationView(messages: List<ChatMessage>, largerText: Boolean, m
             webView.evaluateJavascript("nudgeUpdate(${last.id}, $text, 'streaming')", null)
         } else {
             webView.evaluateJavascript("nudgeRender($json)", null)
+            webView.evaluateJavascript("nudgeSpeaking(${currentSpeaking ?: "null"})", null)
         }
         structure[0] = shape
+    }
+    LaunchedEffect(ready, speakingId) {
+        if (ready) webView.evaluateJavascript("nudgeSpeaking(${speakingId ?: "null"})", null)
     }
     AndroidView(factory = { webView }, modifier = modifier)
 }

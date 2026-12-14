@@ -40,6 +40,8 @@ data class StudentProfile(
     val largerText: Boolean = false,
     val shortSentences: Boolean = false,
     val autoReadAloud: Boolean = false,
+    /** Reading speed for answers read aloud: 1.0 = normal. */
+    val speechRate: Float = 1.0f,
     val notes: String = "",
     /** Questions per day on this tablet; 0 = no limit (the proxy has its own limits too). */
     val dailyQuestionLimit: Int = 0,
@@ -78,6 +80,7 @@ data class StudentProfile(
         .put("largerText", largerText)
         .put("shortSentences", shortSentences)
         .put("autoReadAloud", autoReadAloud)
+        .put("speechRate", speechRate.toDouble())
         .put("notes", notes)
         .put("dailyQuestionLimit", dailyQuestionLimit)
 
@@ -106,6 +109,7 @@ data class StudentProfile(
                 largerText = json.optBoolean("largerText"),
                 shortSentences = json.optBoolean("shortSentences"),
                 autoReadAloud = json.optBoolean("autoReadAloud"),
+                speechRate = json.optDouble("speechRate", 1.0).toFloat().coerceIn(0.5f, 2f),
                 notes = json.optString("notes"),
                 dailyQuestionLimit = json.optInt("dailyQuestionLimit", 0).coerceAtLeast(0),
             )

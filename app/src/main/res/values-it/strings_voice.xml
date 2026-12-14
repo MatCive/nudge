@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_mic">🎤 Parla</string>
+    <string name="voice_mic_done">Fatto</string>
+    <string name="voice_listening">Ti ascolto…</string>
+    <string name="voice_no_speech">Non ho sentito niente. Tocca Parla per riprovare.</string>
+    <string name="voice_unavailable">La dettatura non è disponibile su questo tablet (controlla l\'app di riconoscimento vocale nelle Impostazioni).</string>
+    <string name="voice_failed">La dettatura si è interrotta. Riprova.</string>
+    <string name="voice_permission_denied">Nudge ha bisogno del microfono per ascoltarti. Consentilo in Impostazioni → App → Nudge → Autorizzazioni.</string>
+    <string name="voice_conversation_start">Conversazione</string>
+    <string name="voice_conversation_stop">Ferma conversazione</string>
+    <string name="voice_state_listening">Ti ascolto… parla pure</string>
+    <string name="voice_state_thinking">Il tutor sta pensando…</string>
+    <string name="voice_state_speaking">Il tutor sta parlando…</string>
+    <string name="voice_state_paused">In pausa. Tocca “Parliamo” quando sei pronta o pronto.</string>
+    <string name="voice_talk">Parliamo</string>
+    <string name="voice_listen">🔊 Ascolta</string>
+    <string name="parent_auto_read">Leggi le risposte ad alta voce automaticamente</string>
+    <string name="parent_speech_rate">Velocità di lettura</string>
+    <string name="speech_rate_slow">Lenta</string>
+    <string name="speech_rate_normal">Normale</string>
+    <string name="speech_rate_fast">Veloce</string>
+</resources>
