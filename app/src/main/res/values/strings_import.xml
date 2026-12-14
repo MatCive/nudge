@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_attach">➕ Add</string>
+    <string name="import_camera">📷 Take a photo</string>
+    <string name="import_image">🖼️ Image from the tablet</string>
+    <string name="import_pdf">📄 Page of a PDF</string>
+    <string name="import_no_app">No app on this tablet can do this.</string>
+    <string name="import_image_failed">This image can\'t be opened. Try another one.</string>
+    <string name="import_pdf_failed">This PDF can\'t be opened (it may be protected by a password).</string>
+    <string name="import_pdf_too_large">This PDF is too big (more than 60 MB).</string>
+    <string name="import_pdf_title">Which page?</string>
+    <string name="import_pdf_hint">Choose the page with the exercise. Then you can select just the part you need.</string>
+    <string name="import_pdf_page">Page %1$d of %2$d</string>
+    <string name="import_pdf_previous">◀ Previous</string>
+    <string name="import_pdf_next">Next ▶</string>
+    <string name="import_pdf_use">Use this page</string>
+    <string name="preview_hint_image">Drag the corners to select just the exercise, or send the whole image.</string>
+    <string name="preview_whole_image">Whole image</string>
+    <string name="preview_cancel">Cancel</string>
+</resources>

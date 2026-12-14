@@ -41,10 +41,17 @@ class CapturePreviewActivity : ComponentActivity() {
                         bitmap = current.bitmap,
                         crop = crop,
                         stage = stage,
+                        fromScreen = current.source == CaptureSource.SCREEN,
                         onDrag = CaptureStore::dragCrop,
                         onWholeScreen = CaptureStore::resetCrop,
                         onRetake = {
-                            StudySession.retake(this)
+                            // Screen: capture again. Photo, image or PDF: back to the chat, where
+                            // the student can choose again.
+                            if (current.source == CaptureSource.SCREEN) {
+                                StudySession.retake(this)
+                            } else {
+                                CaptureStore.clear()
+                            }
                             finish()
                         },
                         onUse = { prepare(current, crop) },

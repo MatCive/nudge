@@ -9,8 +9,11 @@ import kotlinx.coroutines.flow.update
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-/** A screen capture at full resolution, as taken. [id] changes with every capture. */
-class Capture(val id: Long, val bitmap: Bitmap)
+/** Where an image came from: decides what "Retake" does and the wording of the preview. */
+enum class CaptureSource { SCREEN, CAMERA, IMAGE, PDF }
+
+/** An image at full resolution, as taken or imported. [id] changes with every capture. */
+class Capture(val id: Long, val bitmap: Bitmap, val source: CaptureSource = CaptureSource.SCREEN)
 
 /** The image that will be sent to the tutor: cropped, scaled down and JPEG-compressed. */
 class PreparedImage(val file: File, val width: Int, val height: Int, val sizeBytes: Int, val bitmap: Bitmap)
@@ -47,10 +50,10 @@ object CaptureStore {
 
     private var nextId = 1L
 
-    fun newCapture(bitmap: Bitmap) {
+    fun newCapture(bitmap: Bitmap, source: CaptureSource = CaptureSource.SCREEN) {
         mutableCrop.value = CropRect.FULL
         mutableStage.value = PreviewStage.Editing
-        mutableCapture.value = Capture(nextId++, bitmap)
+        mutableCapture.value = Capture(nextId++, bitmap, source)
     }
 
     fun clear() {

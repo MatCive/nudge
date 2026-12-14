@@ -105,6 +105,22 @@ The proxy turns the profile into the student section of the system prompt (`prox
 
 Leaving the chat stops the microphone and the voice.
 
+## Camera and imported pictures (phase 6)
+
+The chat's **➕ Add** menu offers a photo (the tablet's camera app, through `TakePicture`; no
+camera permission needed), an image (Android's photo picker, no storage permission) or one page
+of a PDF (file picker). All three end in the same crop preview as a screen capture
+(`CaptureStore.newCapture(bitmap, source)`).
+
+| Class | Role |
+| --- | --- |
+| `importing/ImageImport` | Decodes photos and images upright at most 3200 px (`ImageDecoder`); copies a PDF into the cache (max 60 MB) because `PdfRenderer` needs a seekable file. |
+| `importing/PdfDocument` | Wraps `PdfRenderer`: renders one page on white. |
+| `importing/PdfPageActivity` + `ui/PdfPageScreen` | Page chooser (previous/next), then the page goes to the crop preview at 2800 px. |
+| `importing/ImportSizing` | Pure, unit-tested sizes. |
+
+Files stay in the app's cache (`cache/camera`, `cache/import`) and are overwritten by the next one.
+
 ## Conventions
 
 - All code, comments, identifiers, commits and issues are in **English**.
