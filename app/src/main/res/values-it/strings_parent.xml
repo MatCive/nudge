@@ -25,7 +25,7 @@
 
     <!-- Consenso -->
     <string name="parent_consent_title">Consenso</string>
-    <string name="parent_consent_body">Come genitore, acconsento che le domande di mio figlio o mia figlia, le immagini che invia e il profilo qui sotto siano inviati a un servizio di intelligenza artificiale (Claude di Anthropic, tramite il server di Nudge) per dare aiuto nello studio. Nulla viene usato per addestrare modelli di AI.</string>
+    <string name="parent_consent_body">Come genitore, acconsento che le domande di mio figlio o mia figlia, le immagini che invia e il profilo qui sotto siano inviati a un servizio di intelligenza artificiale (Claude di Anthropic, oppure il servizio scelto nel pannello di Nudge) tramite il server di Nudge, per dare aiuto nello studio. Il server non conserva i contenuti. Nulla viene usato per addestrare modelli di AI.</string>
     <string name="parent_consent_required">Senza consenso il tutor non risponde.</string>
 
     <!-- Studente -->

@@ -8,6 +8,10 @@ The app always talks to our proxy; the proxy decides **who answers**. On the adm
   (`proxy/src/providers/openaiCompat.ts`) covers Google Gemini, OpenAI, and a model running
   on a PC at home (Ollama, LM Studio).
 
+**Privacy:** the parent's consent in the app says nothing is used to train AI models. Use only
+a paid API tier whose terms say so (free tiers of some providers may use the data), or a PC
+at home.
+
 The switch is immediate, the app does not change. The tutor prompt, the profile, the limits
 and the budget apply to both. The model must be able to read images.
 

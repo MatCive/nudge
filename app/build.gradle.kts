@@ -4,7 +4,13 @@ plugins {
 }
 
 // CI passes the GitHub Actions run number so every build installs over the previous one.
-val buildNumber: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+// The Play Store release workflow passes its own NUDGE_VERSION_CODE (docs/PLAY_STORE.md).
+val buildNumber: Int = System.getenv("NUDGE_VERSION_CODE")?.toIntOrNull()
+    ?: System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+    ?: 1
+
+// Private release key, only in CI secrets (never committed). Absent = release builds unsigned.
+val releaseKeystore: String? = System.getenv("NUDGE_RELEASE_KEYSTORE")?.takeIf { it.isNotBlank() }
 
 // Address of latest.json for in-app updates (docs/RELEASES.md). Empty = updater hidden.
 // Override with -Pnudge.updateUrl=... or the NUDGE_UPDATE_URL environment variable.
@@ -43,13 +49,25 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("NUDGE_RELEASE_STORE_PASSWORD")
+                keyAlias = System.getenv("NUDGE_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("NUDGE_RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
         }
+        // Release = Play Store build: Google Play updates it, so the in-app updater is off and
+        // its install permissions are removed (src/release/AndroidManifest.xml).
         release {
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
+            buildConfigField("String", "UPDATE_URL", "\"\"")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
