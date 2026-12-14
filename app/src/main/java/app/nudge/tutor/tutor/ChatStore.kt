@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import app.nudge.tutor.history.HistoryStore
+import app.nudge.tutor.history.OpenedSession
 import app.nudge.tutor.profile.ProfileStore
 import java.time.LocalDate
 import java.io.ByteArrayOutputStream
@@ -20,8 +22,8 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The current conversation with the tutor, kept in memory while the app runs (history on disk
- * comes in phase 7). Shared by the chat screen and the overlay service, so a rotation or
+ * The current conversation with the tutor. Kept in memory while the app runs and saved to the
+ * encrypted history ([HistoryStore]) after each question and answer. Shared by the chat screen and the overlay service, so a rotation or
  * closing the chat does not lose it.
  */
 object ChatStore {
@@ -30,6 +32,10 @@ object ChatStore {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var nextId = 1L
     private var job: Job? = null
+
+    /** History id of the current conversation; null until its first question. */
+    private var sessionId: String? = null
+    private var sessionStart = 0L
 
     private val mutableMessages = MutableStateFlow<List<ChatMessage>>(emptyList())
     val messages: StateFlow<List<ChatMessage>> = mutableMessages.asStateFlow()
@@ -78,6 +84,11 @@ object ChatStore {
         val student = ChatMessage(nextId++, Role.STUDENT, text.trim(), images)
         mutablePending.value = emptyList()
         mutableMessages.update { it + student }
+        if (sessionId == null) {
+            sessionStart = student.at
+            sessionId = HistoryStore.newSessionId(student.at)
+        }
+        persist(context)
         ask(context)
     }
 
@@ -97,6 +108,7 @@ object ChatStore {
     fun newConversation() {
         job?.cancel()
         mutableMessages.value = emptyList()
+        sessionId = null
     }
 
     /** Ends everything, e.g. when the study session stops. */
@@ -104,6 +116,37 @@ object ChatStore {
         job?.cancel()
         mutableMessages.value = emptyList()
         mutablePending.value = emptyList()
+        sessionId = null
+    }
+
+    /**
+     * Brings back a saved conversation so the student can read it and go on asking. Its
+     * pictures are sent again with the next question, as in the original conversation.
+     */
+    fun restore(session: OpenedSession) {
+        job?.cancel()
+        val record = session.record
+        mutableMessages.value = record.messages.map { m ->
+            ChatMessage(
+                id = nextId++,
+                role = m.role,
+                text = m.text,
+                images = m.images.mapNotNull { image -> session.image(image.file)?.let { ChatImage(nextId++, it, image.thumbnail) } },
+                state = if (m.error != null) MessageState.ERROR else MessageState.DONE,
+                error = m.error?.let { name -> TutorError.entries.find { it.name == name } },
+                at = m.at,
+            )
+        }
+        sessionId = record.id
+        sessionStart = record.startedAt
+    }
+
+    /** Saves the conversation as it is now, if the parent left history on. */
+    private fun persist(context: Context) {
+        val id = sessionId ?: return
+        val appContext = context.applicationContext
+        if (!ProfileStore.load(appContext).historyEnabled) return
+        HistoryStore.save(appContext, id, sessionStart, mutableMessages.value)
     }
 
     private fun ask(context: Context) {
@@ -162,6 +205,7 @@ object ChatStore {
             // Cancelled before the coroutine body ran its cleanup.
             if (mutableBusy.value) mutableBusy.value = false
             updateAnswer(answerId) { if (it.state == MessageState.STREAMING) it.copy(state = MessageState.DONE) else it }
+            persist(appContext)
         }
     }
 

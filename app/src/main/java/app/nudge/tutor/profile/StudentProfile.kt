@@ -45,6 +45,10 @@ data class StudentProfile(
     val notes: String = "",
     /** Questions per day on this tablet; 0 = no limit (the proxy has its own limits too). */
     val dailyQuestionLimit: Int = 0,
+    /** Conversations are saved on the tablet (encrypted) for the student and the parent. */
+    val historyEnabled: Boolean = true,
+    /** Conversations older than this many days are deleted; 0 = keep until deleted by hand. */
+    val historyDays: Int = 90,
 ) {
     /** Age this year, or null when the birth year is missing or implausible. */
     fun age(currentYear: Int): Int? = birthYear?.let { currentYear - it }?.takeIf { it in 6..99 }
@@ -83,6 +87,8 @@ data class StudentProfile(
         .put("speechRate", speechRate.toDouble())
         .put("notes", notes)
         .put("dailyQuestionLimit", dailyQuestionLimit)
+        .put("historyEnabled", historyEnabled)
+        .put("historyDays", historyDays)
 
     companion object {
         /** Subjects offered as quick choices (Italian school names; free text also allowed). */
@@ -112,6 +118,8 @@ data class StudentProfile(
                 speechRate = json.optDouble("speechRate", 1.0).toFloat().coerceIn(0.5f, 2f),
                 notes = json.optString("notes"),
                 dailyQuestionLimit = json.optInt("dailyQuestionLimit", 0).coerceAtLeast(0),
+                historyEnabled = json.optBoolean("historyEnabled", true),
+                historyDays = json.optInt("historyDays", 90).coerceAtLeast(0),
             )
         }
     }

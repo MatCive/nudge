@@ -58,6 +58,7 @@ fun ParentScreen(
     onConsentChange: (Boolean) -> Unit,
     onConnection: () -> Unit,
     onChangePin: (String) -> Unit,
+    onOpenHistory: () -> Unit,
     onClose: () -> Unit,
     extraSections: @Composable () -> Unit = {},
 ) {
@@ -163,6 +164,21 @@ fun ParentScreen(
                         onProfileChange(profile.copy(dailyQuestionLimit = it ?: 0))
                     }
                     Text(stringResource(R.string.parent_daily_limit_hint), style = MaterialTheme.typography.bodySmall)
+                }
+
+                Section(stringResource(R.string.history_parent_title)) {
+                    SwitchRow(stringResource(R.string.parent_history_enabled), profile.historyEnabled) { onProfileChange(profile.copy(historyEnabled = it)) }
+                    Label(stringResource(R.string.parent_history_keep))
+                    Choices(
+                        options = listOf(30, 90, 365, 0),
+                        selected = profile.historyDays,
+                        label = { days ->
+                            if (days == 0) stringResource(R.string.parent_history_forever) else stringResource(R.string.parent_history_days, days)
+                        },
+                        onSelect = { onProfileChange(profile.copy(historyDays = it)) },
+                    )
+                    Text(stringResource(R.string.parent_history_hint), style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = onOpenHistory) { Text(stringResource(R.string.parent_history_open)) }
                 }
 
                 extraSections()

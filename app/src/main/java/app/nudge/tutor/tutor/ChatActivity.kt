@@ -21,6 +21,8 @@ import app.nudge.tutor.R
 import app.nudge.tutor.capture.CapturePreviewActivity
 import app.nudge.tutor.capture.CaptureSource
 import app.nudge.tutor.capture.CaptureStore
+import app.nudge.tutor.history.HistoryActivity
+import app.nudge.tutor.history.HistoryStore
 import app.nudge.tutor.importing.ImageImport
 import app.nudge.tutor.importing.PdfPageActivity
 import app.nudge.tutor.importing.PdfTooLargeException
@@ -129,6 +131,7 @@ class ChatActivity : ComponentActivity() {
         TutorConfig.load(this)
         ProfileStore.load(this)
         VoiceController.attach(this)
+        HistoryStore.load(this, ProfileStore.load(this).historyDays)
         val voiceAvailable = Dictation.isAvailable(this)
         setContent {
             val messages by ChatStore.messages.collectAsState()
@@ -182,6 +185,7 @@ class ChatActivity : ComponentActivity() {
                     onConnect = { startActivity(Intent(this, ParentActivity::class.java)) },
                     onClose = { finish() },
                     onAttach = ::attach,
+                    onHistory = { HistoryActivity.open(this, parent = false) },
                 )
             }
         }

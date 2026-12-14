@@ -14,6 +14,8 @@ data class ChatMessage(
     val images: List<ChatImage> = emptyList(),
     val state: MessageState = MessageState.DONE,
     val error: TutorError? = null,
+    /** When the message was written (milliseconds since 1970). */
+    val at: Long = System.currentTimeMillis(),
 )
 
 /** A turn as sent to the proxy: role, text and the indexes of images still included. */
