@@ -35,6 +35,11 @@ object StudySession {
         )
     }
 
+    /** Takes a new screen capture (the preview's "Retake"). */
+    fun retake(context: Context) {
+        context.startService(Intent(context, OverlayService::class.java).setAction(OverlayService.ACTION_CAPTURE))
+    }
+
     fun stop(context: Context) {
         context.stopService(Intent(context, OverlayService::class.java))
     }

@@ -8,7 +8,7 @@ High-level view of Nudge. This document grows phase by phase.
 ┌──────────────────────── Android device ────────────────────────┐
 │  Nudge app (Kotlin, Jetpack Compose)                            │
 │   ├─ Floating bubble over other apps            (phase 1)       │
-│   ├─ Screen capture / crop / camera             (later phases)  │
+│   ├─ Screen capture and crop                    (phase 2)       │
 │   ├─ Chat + voice (speech-to-text, text-to-speech)              │
 │   ├─ Parent setup protected by PIN (age, school, rules)         │
 │   └─ Local history                                              │
@@ -47,6 +47,21 @@ High-level view of Nudge. This document grows phase by phase.
 The overlay uses classic Android views (not Compose), which need no lifecycle owner inside a
 service. On Android 12+ it draws through a window context, which reports the right screen size
 after rotation.
+
+## Screen capture (phase 2)
+
+| Class | Role |
+| --- | --- |
+| `capture/ScreenCapturer` | One `MediaProjection` per study session: a virtual display mirrors the screen (or the single app the student chose) into an `ImageReader` that always holds the latest frame. Handles rotation (resize, never a second virtual display) and the end of sharing (status bar chip, screen lock). |
+| `capture/ProjectionConsentActivity` | Invisible activity in its own task that shows Android's screen-sharing dialog and passes the answer to `OverlayService`. |
+| `capture/CapturePreviewActivity` + `ui/CapturePreviewScreen` | Preview with a crop rectangle; "Use this" shows exactly the image the tutor will get. |
+| `capture/CaptureStore` | In-memory state shared by the service and the preview (capture, crop, stage, preview open); prepares the JPEG in `cache/captures/capture.jpg`. |
+| `capture/CropRect`, `ImageSizing`, `BlankDetector` | Pure, unit-tested logic: crop maths, scaling to max 1568 px (JPEG 85), recognising black captures from apps that block screenshots. |
+
+Flow: *Start studying* → consent dialog (once) → tap the button → button turns invisible →
+latest frame copied → black? message : preview → crop → final image. `OverlayService` adds the
+`mediaProjection` foreground type only while a capture session exists. If the student refused
+or sharing stopped, the next tap asks again.
 
 ## Conventions
 

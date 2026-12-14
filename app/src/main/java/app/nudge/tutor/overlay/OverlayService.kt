@@ -1,6 +1,7 @@
 package app.nudge.tutor.overlay
 
 import android.animation.ValueAnimator
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.os.Build
@@ -32,15 +34,33 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.IntentCompat
 import app.nudge.tutor.MainActivity
 import app.nudge.tutor.R
+import app.nudge.tutor.capture.BlankDetector
+import app.nudge.tutor.capture.CapturePreviewActivity
+import app.nudge.tutor.capture.CaptureStore
+import app.nudge.tutor.capture.ProjectionConsentActivity
+import app.nudge.tutor.capture.ScreenCapturer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.hypot
 
 /**
  * Foreground service that runs during a study session and draws Nudge's floating button over
  * other apps. The button can be dragged, snaps to the nearest side, remembers its position and
- * keeps it across rotation. Tap opens a panel (a placeholder until the tutor arrives), long press
- * offers to hide the button until the next study session.
+ * keeps it across rotation. Long press offers to hide the button until the next study session.
+ *
+ * It also owns the screen-capture session ([ScreenCapturer]): consent is asked once when the
+ * study session starts (and again only if sharing was stopped). Tapping the button hides it,
+ * captures the screen and opens the preview, where the student picks what to send.
  */
 class OverlayService : Service() {
 
@@ -52,6 +72,15 @@ class OverlayService : Service() {
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var panel: View? = null
     private var snapAnimator: ValueAnimator? = null
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var capturer: ScreenCapturer? = null
+    private var captureJob: Job? = null
+    private val capturing: Boolean get() = captureJob?.isActive == true
+
+    /** Consent is asked automatically only once per study session; later only on tap. */
+    private var consentAsked = false
+    private var bubbleHidden = false
 
     private val bubbleSize by lazy { resources.getDimensionPixelSize(R.dimen.bubble_size) }
     private val bubbleMargin by lazy { resources.getDimensionPixelSize(R.dimen.bubble_margin) }
@@ -71,16 +100,24 @@ class OverlayService : Service() {
         windowManager = overlayContext.getSystemService(WindowManager::class.java)
         prefs = BubblePrefs(this)
         if (overlayContext !== this) overlayContext.registerComponentCallbacks(configCallbacks)
+        // Keep the button out of the preview screen, and bring it back when the preview closes.
+        scope.launch { CaptureStore.previewOpen.collect { updateBubbleVisibility() } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> stopSelf()
+            ACTION_PROJECTION_RESULT -> onConsentResult(intent)
+            ACTION_CAPTURE -> retakeAfterPreview()
             else -> {
                 // Always go foreground first: the system requires it after startForegroundService().
-                goForeground(hidden = false)
+                bubbleHidden = false
+                updateForeground()
                 if (!OverlayPermission.isGranted(this) || !showBubble()) {
                     stopSelf()
+                } else if (!consentAsked) {
+                    consentAsked = true
+                    requestConsent(captureAfter = false)
                 }
             }
         }
@@ -93,6 +130,10 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
+        scope.cancel()
+        capturer?.stop()
+        capturer = null
+        CaptureStore.clear()
         snapAnimator?.cancel()
         removePanel()
         removeBubble()
@@ -114,7 +155,7 @@ class OverlayService : Service() {
             setBackgroundResource(R.drawable.bubble_background)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = getString(R.string.bubble_description)
-            setOnClickListener { showPanel(PanelMode.INFO) }
+            setOnClickListener { onBubbleTap() }
             setOnTouchListener(BubbleTouchListener())
         }
         val (x, y) = BubbleGeometry.position(usableArea(), bubbleSize, bubbleMargin, prefs.load())
@@ -132,8 +173,10 @@ class OverlayService : Service() {
         }
         bubble = view
         bubbleParams = params
+        bubbleHidden = false
+        updateBubbleVisibility()
         StudySession.update(SessionState.VISIBLE)
-        goForeground(hidden = false)
+        updateForeground()
         return true
     }
 
@@ -147,8 +190,9 @@ class OverlayService : Service() {
         snapAnimator?.cancel()
         removePanel()
         removeBubble()
+        bubbleHidden = true
         StudySession.update(SessionState.HIDDEN)
-        goForeground(hidden = true)
+        updateForeground()
     }
 
     private fun moveBubble(x: Int, y: Int) {
@@ -186,6 +230,15 @@ class OverlayService : Service() {
     private fun scheduleReposition() {
         // Let the window metrics settle after a rotation before measuring.
         bubble?.post { repositionBubble() }
+        scope.launch {
+            delay(ROTATION_SETTLE_MS)
+            capturer?.onScreenChanged()
+        }
+    }
+
+    /** The button stays invisible (but keeps its place) while capturing and during the preview. */
+    private fun updateBubbleVisibility() {
+        bubble?.visibility = if (capturing || CaptureStore.previewOpen.value) View.INVISIBLE else View.VISIBLE
     }
 
     /** Puts the bubble back at its remembered place, e.g. after the screen rotated. */
@@ -256,7 +309,7 @@ class OverlayService : Service() {
 
     // ---------------------------------------------------------------- panel
 
-    private enum class PanelMode { INFO, HIDE_MENU }
+    private enum class PanelMode { HIDE_MENU, PROTECTED, APP_NOT_VISIBLE, CAPTURE_FAILED }
 
     private fun showPanel(mode: PanelMode) {
         removePanel()
@@ -268,20 +321,46 @@ class OverlayService : Service() {
         val secondary = root.findViewById<Button>(R.id.panel_secondary)
 
         when (mode) {
-            PanelMode.INFO -> {
-                title.setText(R.string.panel_info_title)
-                message.setText(R.string.panel_info_message)
-                primary.setText(R.string.panel_close)
-                primary.setOnClickListener { removePanel() }
-                secondary.visibility = View.GONE
-            }
-
             PanelMode.HIDE_MENU -> {
                 title.setText(R.string.panel_hide_title)
                 message.setText(R.string.panel_hide_message)
                 primary.setText(R.string.panel_hide_confirm)
                 primary.setOnClickListener { hideBubble() }
                 secondary.setText(R.string.panel_cancel)
+                secondary.setOnClickListener { removePanel() }
+            }
+
+            PanelMode.PROTECTED -> {
+                title.setText(R.string.panel_protected_title)
+                message.setText(R.string.panel_protected_message)
+                primary.setText(R.string.panel_close)
+                primary.setOnClickListener { removePanel() }
+                secondary.setText(R.string.panel_try_again)
+                secondary.setOnClickListener { captureNow() }
+            }
+
+            PanelMode.APP_NOT_VISIBLE -> {
+                title.setText(R.string.panel_app_hidden_title)
+                message.setText(R.string.panel_app_hidden_message)
+                primary.setText(R.string.panel_share_again)
+                primary.setOnClickListener {
+                    removePanel()
+                    stopCapturer()
+                    requestConsent(captureAfter = true)
+                }
+                secondary.setText(R.string.panel_close)
+                secondary.setOnClickListener { removePanel() }
+            }
+
+            PanelMode.CAPTURE_FAILED -> {
+                title.setText(R.string.panel_failed_title)
+                message.setText(R.string.panel_failed_message)
+                primary.setText(R.string.panel_try_again)
+                primary.setOnClickListener {
+                    removePanel()
+                    onBubbleTap()
+                }
+                secondary.setText(R.string.panel_close)
                 secondary.setOnClickListener { removePanel() }
             }
         }
@@ -306,6 +385,128 @@ class OverlayService : Service() {
     private fun removePanel() {
         panel?.let { runCatching { windowManager.removeView(it) } }
         panel = null
+    }
+
+    // ---------------------------------------------------------------- capture
+
+    private fun onBubbleTap() {
+        if (capturing) return
+        val active = capturer
+        when {
+            active == null || !active.isActive -> requestConsent(captureAfter = true)
+            !active.capturedContentVisible -> showPanel(PanelMode.APP_NOT_VISIBLE)
+            else -> captureNow()
+        }
+    }
+
+    /** Shows Android's screen-sharing dialog; the answer comes back as [ACTION_PROJECTION_RESULT]. */
+    private fun requestConsent(captureAfter: Boolean) {
+        val intent = Intent(this, ProjectionConsentActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(EXTRA_CAPTURE_AFTER, captureAfter)
+        try {
+            startActivity(intent)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Could not ask for screen-sharing consent", e)
+        }
+    }
+
+    private fun onConsentResult(intent: Intent) {
+        if (bubble == null && !bubbleHidden) {
+            // The study session ended while the dialog was open.
+            stopSelf()
+            return
+        }
+        val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
+        val data = IntentCompat.getParcelableExtra(intent, EXTRA_RESULT_DATA, Intent::class.java)
+        if (resultCode != Activity.RESULT_OK || data == null) {
+            Log.i(TAG, "Screen sharing not allowed; will ask again on the next tap")
+            return
+        }
+        stopCapturer()
+        val newCapturer = ScreenCapturer(overlayContext, onStopped = ::onCapturerStopped)
+        capturer = newCapturer
+        // Android 14+ requires the mediaProjection foreground type before getMediaProjection().
+        val started = updateForeground() && newCapturer.start(resultCode, data)
+        if (!started) {
+            capturer = null
+            updateForeground()
+            showPanel(PanelMode.CAPTURE_FAILED)
+            return
+        }
+        if (intent.getBooleanExtra(EXTRA_CAPTURE_AFTER, false)) {
+            // Let the consent dialog fade out and the first frames arrive.
+            captureNow(extraDelayMs = AFTER_CONSENT_DELAY_MS)
+        }
+    }
+
+    /** Called when the user or the system stopped screen sharing. */
+    private fun onCapturerStopped() {
+        capturer = null
+        updateForeground()
+    }
+
+    private fun stopCapturer() {
+        capturer?.stop()
+        capturer = null
+        updateForeground()
+    }
+
+    /** "Retake" from the preview: capture again once the preview has closed. */
+    private fun retakeAfterPreview() {
+        if (bubble == null && !bubbleHidden) {
+            // No study session any more.
+            stopSelf()
+            return
+        }
+        scope.launch {
+            CaptureStore.previewOpen.first { !it }
+            delay(AFTER_PREVIEW_DELAY_MS)
+            onBubbleTap()
+        }
+    }
+
+    /** Hides the button, grabs the screen, shows the button again and opens the preview. */
+    private fun captureNow(extraDelayMs: Long = 0) {
+        if (capturing) return
+        removePanel()
+        bubble?.visibility = View.INVISIBLE
+        captureJob = scope.launch {
+            // Wait until a frame without the button (and without our panel) has been drawn.
+            delay(CAPTURE_SETTLE_MS + extraDelayMs)
+            val active = capturer
+            val bitmap = active?.let { withContext(Dispatchers.Default) { it.latestBitmap() } }
+            val blank = bitmap != null && withContext(Dispatchers.Default) { isBlank(bitmap) }
+            when {
+                active == null || !active.isActive -> requestConsent(captureAfter = true)
+                bitmap == null -> showPanel(PanelMode.CAPTURE_FAILED)
+                blank -> showPanel(PanelMode.PROTECTED)
+                else -> {
+                    CaptureStore.newCapture(bitmap)
+                    openPreview()
+                }
+            }
+        }
+        captureJob?.invokeOnCompletion { updateBubbleVisibility() }
+    }
+
+    private fun isBlank(bitmap: Bitmap): Boolean {
+        val width = BlankDetector.SAMPLE_WIDTH
+        val height = (bitmap.height.toLong() * width / bitmap.width).toInt().coerceAtLeast(1)
+        val sample = Bitmap.createScaledBitmap(bitmap, width, height, true)
+        val pixels = IntArray(width * height)
+        sample.getPixels(pixels, 0, width, 0, 0, width, height)
+        if (sample !== bitmap) sample.recycle()
+        return BlankDetector.isBlank(pixels, width, height)
+    }
+
+    private fun openPreview() {
+        val intent = Intent(this, CapturePreviewActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            startActivity(intent)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Could not open the preview", e)
+        }
     }
 
     // ---------------------------------------------------------------- windows
@@ -355,13 +556,27 @@ class OverlayService : Service() {
 
     // ---------------------------------------------------------------- notification
 
-    private fun goForeground(hidden: Boolean) {
-        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+    /**
+     * (Re)starts the foreground notification. The mediaProjection type is added only while a
+     * capture session exists: Android refuses it without the user's consent. Returns false if
+     * Android refused.
+     */
+    private fun updateForeground(): Boolean {
+        var type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         } else {
             0
         }
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(hidden), type)
+        if (capturer != null) {
+            type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+        }
+        return try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(bubbleHidden), type)
+            true
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "startForeground refused (type $type)", e)
+            false
+        }
     }
 
     private fun buildNotification(hidden: Boolean): Notification {
@@ -409,9 +624,18 @@ class OverlayService : Service() {
     companion object {
         const val ACTION_START = "app.nudge.tutor.action.START"
         const val ACTION_STOP = "app.nudge.tutor.action.STOP"
+        const val ACTION_CAPTURE = "app.nudge.tutor.action.CAPTURE"
+        const val ACTION_PROJECTION_RESULT = "app.nudge.tutor.action.PROJECTION_RESULT"
+        const val EXTRA_RESULT_CODE = "result_code"
+        const val EXTRA_RESULT_DATA = "result_data"
+        const val EXTRA_CAPTURE_AFTER = "capture_after"
         private const val TAG = "OverlayService"
         private const val CHANNEL_ID = "study_session"
         private const val NOTIFICATION_ID = 1
         private const val SNAP_DURATION_MS = 220L
+        private const val ROTATION_SETTLE_MS = 300L
+        private const val CAPTURE_SETTLE_MS = 250L
+        private const val AFTER_CONSENT_DELAY_MS = 600L
+        private const val AFTER_PREVIEW_DELAY_MS = 450L
     }
 }

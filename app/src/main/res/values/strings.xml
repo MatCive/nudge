@@ -15,14 +15,12 @@
     <string name="session_start">Start studying</string>
     <string name="session_stop">Stop studying</string>
     <string name="session_show">Show the button</string>
-    <string name="session_hint_stopped">When you start, Nudge\'s button floats over your other apps.</string>
-    <string name="session_hint_visible">Nudge\'s button is on screen. Drag it where you like; tap it when you need help.</string>
+    <string name="session_hint_stopped">When you start, Nudge\'s button floats over your other apps. Android will ask you to share your screen: Nudge only looks at it when you tap the button.</string>
+    <string name="session_hint_visible">Nudge\'s button is on screen. Drag it where you like; tap it to show Nudge your exercise.</string>
     <string name="session_hint_hidden">The button is hidden. Show it again or stop the study session.</string>
 
     <!-- Floating button and its panel -->
     <string name="bubble_description">Nudge: ask for help</string>
-    <string name="panel_info_title">Hi, I\'m here!</string>
-    <string name="panel_info_message">Soon, when you tap me, I\'ll look at the exercise on your screen and help you understand it, step by step.</string>
     <string name="panel_close">Close</string>
     <string name="panel_hide_title">Hide Nudge?</string>
     <string name="panel_hide_message">The button disappears until your next study session. You can bring it back from the notification or from the Nudge app.</string>
@@ -37,4 +35,24 @@
     <string name="notification_text_hidden">Nudge\'s button is hidden.</string>
     <string name="notification_action_show">Show button</string>
     <string name="notification_action_stop">Stop</string>
+
+    <!-- Screen capture -->
+    <string name="panel_try_again">Try again</string>
+    <string name="panel_protected_title">I can\'t see this screen</string>
+    <string name="panel_protected_message">This app doesn\'t allow screenshots, so I only see a black screen. Soon you\'ll be able to take a photo of the exercise or pick an image instead.</string>
+    <string name="panel_app_hidden_title">I can\'t see this app</string>
+    <string name="panel_app_hidden_message">You shared only one app with me, and it isn\'t on screen now. Open that app and tap me again, or share again and choose \"Entire screen\".</string>
+    <string name="panel_share_again">Share again</string>
+    <string name="panel_failed_title">Something went wrong</string>
+    <string name="panel_failed_message">I couldn\'t capture the screen. Please try again.</string>
+
+    <string name="preview_title">What should I look at?</string>
+    <string name="preview_hint">Drag the corners to select just the exercise, or send the whole screen.</string>
+    <string name="preview_retake">Retake</string>
+    <string name="preview_whole_screen">Whole screen</string>
+    <string name="preview_use">Use this</string>
+    <string name="preview_ready_title">This is what I\'ll see</string>
+    <string name="preview_ready_hint">%1$d × %2$d px, %3$d KB. Soon I\'ll read it and help you, step by step.</string>
+    <string name="preview_edit_again">Change selection</string>
+    <string name="preview_done">Done</string>
 </resources>
