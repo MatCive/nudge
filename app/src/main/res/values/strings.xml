@@ -52,7 +52,7 @@
     <string name="preview_whole_screen">Whole screen</string>
     <string name="preview_use">Use this</string>
     <string name="preview_ready_title">This is what I\'ll see</string>
-    <string name="preview_ready_hint">%1$d × %2$d px, %3$d KB. Soon I\'ll read it and help you, step by step.</string>
+    <string name="preview_ready_hint">%1$d × %2$d px, %3$d KB.</string>
     <string name="preview_edit_again">Change selection</string>
     <string name="preview_done">Done</string>
 </resources>

@@ -46,7 +46,7 @@
     <string name="preview_whole_screen">Tutto lo schermo</string>
     <string name="preview_use">Usa questa</string>
     <string name="preview_ready_title">Ecco cosa vedrò</string>
-    <string name="preview_ready_hint">%1$d × %2$d px, %3$d KB. Presto la leggerò e ti aiuterò, passo dopo passo.</string>
+    <string name="preview_ready_hint">%1$d × %2$d px, %3$d KB.</string>
     <string name="preview_edit_again">Cambia selezione</string>
     <string name="preview_done">Fatto</string>
 </resources>

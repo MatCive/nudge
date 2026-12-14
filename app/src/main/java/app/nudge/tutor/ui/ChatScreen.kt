@@ -1,0 +1,275 @@
+package app.nudge.tutor.ui
+
+import android.annotation.SuppressLint
+import android.graphics.BitmapFactory
+import android.graphics.Color as AndroidColor
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import app.nudge.tutor.R
+import app.nudge.tutor.tutor.ChatImage
+import app.nudge.tutor.tutor.ChatMessage
+import app.nudge.tutor.tutor.MessageState
+import app.nudge.tutor.tutor.Role
+import app.nudge.tutor.tutor.TutorError
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** The chat with the tutor: conversation (rendered in a WebView for Markdown and formulas), attached images and input. */
+@Composable
+fun ChatScreen(
+    messages: List<ChatMessage>,
+    pendingImages: List<ChatImage>,
+    busy: Boolean,
+    connected: Boolean,
+    onSend: (String) -> Unit,
+    onStop: () -> Unit,
+    onRetry: () -> Unit,
+    onRemoveImage: (Long) -> Unit,
+    onNewConversation: () -> Unit,
+    onConnect: () -> Unit,
+    onClose: () -> Unit,
+) {
+    var input by rememberSaveable { mutableStateOf("") }
+    var confirmNew by remember { mutableStateOf(false) }
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.chat_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f),
+                )
+                TextButton(onClick = { if (messages.isEmpty()) onNewConversation() else confirmNew = true }, enabled = messages.isNotEmpty()) {
+                    Text(stringResource(R.string.chat_new))
+                }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.chat_close)) }
+            }
+            HorizontalDivider()
+
+            if (!connected) {
+                NotConnectedCard(onConnect)
+            }
+
+            ConversationView(messages = messages, modifier = Modifier.weight(1f).fillMaxWidth())
+
+            val last = messages.lastOrNull()
+            if (!busy && last?.state == MessageState.ERROR && last.error != TutorError.NOT_CONNECTED) {
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center) {
+                    OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.chat_retry)) }
+                }
+            }
+
+            if (pendingImages.isNotEmpty()) {
+                PendingImages(pendingImages, onRemoveImage)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = {
+                        Text(stringResource(if (pendingImages.isNotEmpty()) R.string.chat_hint_with_image else R.string.chat_hint))
+                    },
+                    maxLines = 5,
+                )
+                if (busy) {
+                    OutlinedButton(onClick = onStop, modifier = Modifier.heightIn(min = 56.dp)) {
+                        Text(stringResource(R.string.chat_stop))
+                    }
+                } else {
+                    Button(
+                        onClick = {
+                            onSend(input)
+                            input = ""
+                        },
+                        enabled = connected && (input.isNotBlank() || pendingImages.isNotEmpty()),
+                        modifier = Modifier.heightIn(min = 56.dp),
+                    ) {
+                        Text(stringResource(R.string.chat_send))
+                    }
+                }
+            }
+        }
+    }
+
+    if (confirmNew) {
+        AlertDialog(
+            onDismissRequest = { confirmNew = false },
+            title = { Text(stringResource(R.string.chat_new_title)) },
+            text = { Text(stringResource(R.string.chat_new_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmNew = false
+                    onNewConversation()
+                }) { Text(stringResource(R.string.chat_new)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmNew = false }) { Text(stringResource(R.string.panel_cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun NotConnectedCard(onConnect: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.chat_not_connected), style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = onConnect) { Text(stringResource(R.string.connect_open)) }
+        }
+    }
+}
+
+@Composable
+private fun PendingImages(images: List<ChatImage>, onRemove: (Long) -> Unit) {
+    LazyRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(images, key = { it.id }) { image ->
+            val bitmap = remember(image.id) {
+                BitmapFactory.decodeByteArray(image.jpeg, 0, image.jpeg.size, BitmapFactory.Options().apply { inSampleSize = 4 })
+            }
+            Box {
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = stringResource(R.string.chat_attached_image),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(96.dp).clip(RoundedCornerShape(10.dp)),
+                    )
+                }
+                TextButton(onClick = { onRemove(image.id) }, modifier = Modifier.align(Alignment.TopEnd).widthIn(min = 40.dp)) {
+                    Text("✕", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+    }
+}
+
+/** JSON for chat.js: the messages with the texts the student should see. */
+@Composable
+private fun conversationJson(messages: List<ChatMessage>): String {
+    val notes = mapOf(
+        TutorError.NOT_CONNECTED to stringResource(R.string.chat_error_not_connected),
+        TutorError.UNAUTHORIZED to stringResource(R.string.chat_error_unauthorized),
+        TutorError.BUDGET to stringResource(R.string.chat_error_budget),
+        TutorError.DAILY_LIMIT to stringResource(R.string.chat_error_daily),
+        TutorError.RATE_LIMITED to stringResource(R.string.chat_error_rate),
+        TutorError.TOO_LARGE to stringResource(R.string.chat_error_too_large),
+        TutorError.NETWORK to stringResource(R.string.chat_error_network),
+        TutorError.BUSY to stringResource(R.string.chat_error_busy),
+        TutorError.REFUSED to stringResource(R.string.chat_error_refused),
+        TutorError.TRUNCATED to stringResource(R.string.chat_error_truncated),
+        TutorError.GENERIC to stringResource(R.string.chat_error_generic),
+    )
+    val empty = stringResource(R.string.chat_empty)
+    return remember(messages, notes, empty) {
+        val array = JSONArray()
+        for (m in messages) {
+            val thumbs = JSONArray()
+            m.images.forEach { thumbs.put(it.thumbnailDataUrl) }
+            array.put(
+                JSONObject()
+                    .put("id", m.id)
+                    .put("role", if (m.role == Role.STUDENT) "student" else "tutor")
+                    .put("text", m.text)
+                    .put("thumbs", thumbs)
+                    .put("state", m.state.name.lowercase())
+                    .put("note", m.error?.let { notes[it] } ?: ""),
+            )
+        }
+        JSONObject().put("messages", array).put("empty", empty).toString()
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun ConversationView(messages: List<ChatMessage>, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var ready by remember { mutableStateOf(false) }
+    val webView = remember {
+        WebView(context).apply {
+            setBackgroundColor(AndroidColor.TRANSPARENT)
+            settings.javaScriptEnabled = true
+            settings.allowContentAccess = false
+            settings.allowFileAccess = false
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+                override fun onPageFinished(view: WebView, url: String) {
+                    ready = true
+                }
+            }
+            loadUrl("file:///android_asset/chat/index.html")
+        }
+    }
+    // Rendering the whole conversation is cheap but resets the scroll; while an answer streams,
+    // only that message is updated.
+    val structure = remember { arrayOfNulls<List<Pair<Long, MessageState>>>(1) }
+    val json = conversationJson(messages)
+    LaunchedEffect(ready, json) {
+        if (!ready) return@LaunchedEffect
+        val shape = messages.map { it.id to it.state }
+        val last = messages.lastOrNull()
+        if (shape == structure[0] && last != null && last.state == MessageState.STREAMING) {
+            val text = JSONObject.quote(last.text)
+            webView.evaluateJavascript("nudgeUpdate(${last.id}, $text, 'streaming')", null)
+        } else {
+            webView.evaluateJavascript("nudgeRender($json)", null)
+        }
+        structure[0] = shape
+    }
+    AndroidView(factory = { webView }, modifier = modifier)
+}

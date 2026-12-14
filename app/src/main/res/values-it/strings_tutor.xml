@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Anteprima -->
+    <string name="preview_ask">Chiedi al tutor</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Tutor</string>
+    <string name="chat_new">Nuova domanda</string>
+    <string name="chat_new_title">Iniziare una nuova domanda?</string>
+    <string name="chat_new_message">Questa conversazione verrà cancellata.</string>
+    <string name="chat_close">Chiudi</string>
+    <string name="chat_send">Invia</string>
+    <string name="chat_stop">Ferma</string>
+    <string name="chat_retry">Riprova</string>
+    <string name="chat_hint">Scrivi la tua domanda…</string>
+    <string name="chat_hint_with_image">Cosa non ti è chiaro in questo esercizio?</string>
+    <string name="chat_attached_image">Immagine allegata</string>
+    <string name="chat_empty">Mostrami un esercizio con il pulsante che galleggia sullo schermo, oppure scrivi la tua domanda. Ti aiuto ad arrivarci un passo alla volta.</string>
+    <string name="chat_not_connected">Il tutor non è ancora collegato. Un genitore deve collegare questo tablet una volta.</string>
+    <string name="chat_error_not_connected">Il tutor non è collegato.</string>
+    <string name="chat_error_unauthorized">Questo tablet è stato scollegato dal tutor. Chiedi a un genitore di collegarlo di nuovo.</string>
+    <string name="chat_error_budget">Il budget del tutor per questo mese è finito. Chiedi a un genitore.</string>
+    <string name="chat_error_daily">Oggi hai fatto tantissime domande! Il tutor torna disponibile domani.</string>
+    <string name="chat_error_rate">Troppe domande di fila. Aspetta un minuto e riprova.</string>
+    <string name="chat_error_too_large">Le immagini sono troppo grandi. Inizia una nuova domanda.</string>
+    <string name="chat_error_network">Nessuna connessione con il tutor. Controlla il Wi-Fi e riprova.</string>
+    <string name="chat_error_busy">Il tutor è molto occupato in questo momento. Riprova tra poco.</string>
+    <string name="chat_error_refused">Il tutor non può aiutarti con questa richiesta. Prova a chiedere qualcosa sul materiale di studio.</string>
+    <string name="chat_error_truncated">La risposta era troppo lunga ed è stata interrotta. Chiedi al tutor di continuare.</string>
+    <string name="chat_error_generic">Qualcosa è andato storto. Riprova.</string>
+
+    <!-- Collegamento al tutor -->
+    <string name="connect_open">Collega al tutor</string>
+    <string name="connect_title">Collega al tutor</string>
+    <string name="connect_body">Lo fa un genitore, una volta per tablet. Nella pagina di amministrazione di Nudge crea un codice in \"Collega un tablet\", poi inserisci qui l\'indirizzo e il codice.</string>
+    <string name="connect_from_link">La pagina di amministrazione ha compilato questi campi. Controlla l\'indirizzo, poi tocca Collega.</string>
+    <string name="connect_again_hint">Per collegare di nuovo (per esempio a un altro server), inserisci un nuovo codice.</string>
+    <string name="connect_server">Indirizzo del tutor</string>
+    <string name="connect_code">Codice</string>
+    <string name="connect_button">Collega</string>
+    <string name="connect_connected">Collegato come \"%1$s\"</string>
+    <string name="connect_disconnect">Scollega</string>
+    <string name="connect_error_server">Inserisci un indirizzo https, per esempio https://nudge-proxy.esempio.workers.dev</string>
+    <string name="connect_error_code">Il codice è sbagliato o scaduto. Creane uno nuovo nella pagina di amministrazione.</string>
+    <string name="connect_error_network">Non riesco a raggiungere il tutor. Controlla l\'indirizzo e la connessione.</string>
+
+    <!-- Scheda nella schermata principale -->
+    <string name="tutor_card_title">Tutor</string>
+    <string name="tutor_card_not_connected">Non ancora collegato.</string>
+    <string name="tutor_card_spend">Questo mese: %1$s di %2$s</string>
+    <string name="tutor_card_open_chat">Apri la chat</string>
+    <string name="tutor_card_connection">Collegamento</string>
+</resources>

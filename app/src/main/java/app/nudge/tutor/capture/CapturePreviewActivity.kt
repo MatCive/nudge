@@ -9,6 +9,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.lifecycleScope
 import app.nudge.tutor.overlay.StudySession
+import app.nudge.tutor.tutor.ChatActivity
+import app.nudge.tutor.tutor.ChatStore
 import app.nudge.tutor.ui.CapturePreviewScreen
 import app.nudge.tutor.ui.theme.NudgeTheme
 import kotlinx.coroutines.Dispatchers
@@ -47,10 +49,7 @@ class CapturePreviewActivity : ComponentActivity() {
                         },
                         onUse = { prepare(current, crop) },
                         onEditAgain = { CaptureStore.setStage(PreviewStage.Editing) },
-                        onDone = {
-                            CaptureStore.clear()
-                            finish()
-                        },
+                        onAsk = { image -> askTutor(image) },
                     )
                 }
             }
@@ -65,6 +64,15 @@ class CapturePreviewActivity : ComponentActivity() {
     override fun onStop() {
         CaptureStore.setPreviewOpen(false)
         super.onStop()
+    }
+
+    /** Hands the prepared image to the chat and opens it. */
+    private fun askTutor(image: PreparedImage) {
+        val jpeg = runCatching { image.file.readBytes() }.getOrNull() ?: return
+        ChatStore.attach(jpeg, image.bitmap)
+        CaptureStore.clear()
+        ChatActivity.open(this)
+        finish()
     }
 
     private fun prepare(capture: Capture, crop: CropRect) {

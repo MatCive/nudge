@@ -64,6 +64,30 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity="app.nudge.tutor.capture" />
+
+        <!-- Chat with the tutor, shown over the app the student is using (own task). -->
+        <activity
+            android:name=".tutor.ChatActivity"
+            android:exported="false"
+            android:label="@string/chat_title"
+            android:launchMode="singleTask"
+            android:taskAffinity="app.nudge.tutor.chat"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Connects the device to the tutor proxy. The admin page links here with
+             nudge://pair?server=…&code=…; the link only fills the form, the user confirms. -->
+        <activity
+            android:name=".tutor.ConnectActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nudge" android:host="pair" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>

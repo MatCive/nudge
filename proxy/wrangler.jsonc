@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nudge-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // Logs keep only what the code prints: method, path, status and timing. Never content.
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nudge-proxy",
+      // Filled in by the deploy workflow (.github/workflows/proxy.yml), which creates the
+      // database in Western Europe on the first run.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}

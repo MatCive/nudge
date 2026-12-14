@@ -1,0 +1,105 @@
+name: Proxy
+
+# Tests the Cloudflare Worker in proxy/ on every push that touches it, and deploys it from
+# main. Deploying needs four repository secrets (see docs/PROXY_SETUP.md); without them the
+# deploy job is skipped with a notice.
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["proxy/**", ".github/workflows/proxy.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: proxy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: proxy
+
+jobs:
+  test:
+    name: Type check and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: proxy/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    name: Deploy to Cloudflare
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ADMIN_PASSWORD: ${{ secrets.NUDGE_ADMIN_PASSWORD }}
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ANTHROPIC_API_KEY ADMIN_PASSWORD; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Proxy not deployed: missing secrets:$missing (see docs/PROXY_SETUP.md)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+        working-directory: .
+
+      - uses: actions/checkout@v5
+        if: steps.secrets.outputs.ready == 'true'
+      - uses: actions/setup-node@v5
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: proxy/package-lock.json
+      - if: steps.secrets.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Create the database (first run) and link it
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          find_id() { npx wrangler d1 list --json | jq -r '.[] | select(.name == "nudge-proxy") | .uuid' | head -n1; }
+          id="$(find_id)"
+          if [ -z "$id" ]; then
+            # EU jurisdiction: the data (devices and token counts, never content) stays in the EU.
+            npx wrangler d1 create nudge-proxy --jurisdiction eu
+            id="$(find_id)"
+          fi
+          test -n "$id"
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.jsonc
+
+      - name: Deploy with secrets
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          secrets="$RUNNER_TEMP/secrets.json"
+          jq -n --arg a "$ANTHROPIC_API_KEY" --arg p "$ADMIN_PASSWORD" \
+            '{ANTHROPIC_API_KEY: $a, ADMIN_PASSWORD: $p}' > "$secrets"
+          npx wrangler deploy --secrets-file "$secrets" | tee "$RUNNER_TEMP/deploy.log"
+          rm -f "$secrets"
+          url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -n1)"
+          {
+            echo "### Proxy deployed"
+            echo ""
+            echo "- Address: \`$url\`"
+            echo "- Admin page: $url/admin"
+          } >> "$GITHUB_STEP_SUMMARY"

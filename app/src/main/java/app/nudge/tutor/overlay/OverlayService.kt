@@ -40,6 +40,7 @@ import app.nudge.tutor.R
 import app.nudge.tutor.capture.BlankDetector
 import app.nudge.tutor.capture.CapturePreviewActivity
 import app.nudge.tutor.capture.CaptureStore
+import app.nudge.tutor.tutor.ChatStore
 import app.nudge.tutor.capture.ProjectionConsentActivity
 import app.nudge.tutor.capture.ScreenCapturer
 import kotlinx.coroutines.CoroutineScope
@@ -102,6 +103,8 @@ class OverlayService : Service() {
         if (overlayContext !== this) overlayContext.registerComponentCallbacks(configCallbacks)
         // Keep the button out of the preview screen, and bring it back when the preview closes.
         scope.launch { CaptureStore.previewOpen.collect { updateBubbleVisibility() } }
+        // Same while the chat with the tutor is on screen.
+        scope.launch { ChatStore.chatOpen.collect { updateBubbleVisibility() } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -238,7 +241,8 @@ class OverlayService : Service() {
 
     /** The button stays invisible (but keeps its place) while capturing and during the preview. */
     private fun updateBubbleVisibility() {
-        bubble?.visibility = if (capturing || CaptureStore.previewOpen.value) View.INVISIBLE else View.VISIBLE
+        bubble?.visibility =
+            if (capturing || CaptureStore.previewOpen.value || ChatStore.chatOpen.value) View.INVISIBLE else View.VISIBLE
     }
 
     /** Puts the bubble back at its remembered place, e.g. after the screen rotated. */

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import app.nudge.tutor.R
 import app.nudge.tutor.capture.CropHandle
 import app.nudge.tutor.capture.CropRect
+import app.nudge.tutor.capture.PreparedImage
 import app.nudge.tutor.capture.PreviewStage
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -61,7 +62,7 @@ fun CapturePreviewScreen(
     onRetake: () -> Unit,
     onUse: () -> Unit,
     onEditAgain: () -> Unit,
-    onDone: () -> Unit,
+    onAsk: (PreparedImage) -> Unit,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
@@ -97,8 +98,8 @@ fun CapturePreviewScreen(
                         OutlinedButton(onClick = onEditAgain, modifier = buttonSize) {
                             Text(stringResource(R.string.preview_edit_again))
                         }
-                        Button(onClick = onDone, modifier = buttonSize) {
-                            Text(stringResource(R.string.preview_done))
+                        Button(onClick = { onAsk(stage.image) }, modifier = buttonSize) {
+                            Text(stringResource(R.string.preview_ask))
                         }
                     }
                 }

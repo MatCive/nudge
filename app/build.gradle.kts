@@ -11,6 +11,10 @@ val buildNumber: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 val updateUrl: String = System.getenv("NUDGE_UPDATE_URL")?.takeIf { it.isNotBlank() }
     ?: (project.findProperty("nudge.updateUrl") as String?).orEmpty()
 
+// Address of the tutor proxy (docs/PROXY_SETUP.md), pre-filled when connecting a device.
+val proxyUrl: String = System.getenv("NUDGE_PROXY_URL")?.takeIf { it.isNotBlank() }
+    ?: (project.findProperty("nudge.proxyUrl") as String?).orEmpty()
+
 android {
     namespace = "app.nudge.tutor"
     compileSdk {
@@ -26,6 +30,7 @@ android {
         versionCode = buildNumber
         versionName = "0.0.1"
         buildConfigField("String", "UPDATE_URL", "\"$updateUrl\"")
+        buildConfigField("String", "PROXY_URL", "\"$proxyUrl\"")
     }
 
     signingConfigs {
@@ -78,4 +83,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    // Real org.json for JVM unit tests (Android's copy is a stub there).
+    testImplementation(libs.json)
 }
