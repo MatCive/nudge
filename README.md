@@ -9,7 +9,8 @@ only when asked.
 A parent sets up the app (student age, school type, rules) behind a PIN.
 The AI provider is pluggable; Claude is used first.
 
-> Status: **Phase 0 – Foundations**. The app shows a welcome screen only.
+> Status: **Phase 1 – Floating button**. A study session shows Nudge's floating button
+> over other apps; tapping it opens a placeholder panel (the tutor comes in later phases).
 
 ## Try it
 
