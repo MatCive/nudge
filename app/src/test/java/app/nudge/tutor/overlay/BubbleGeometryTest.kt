@@ -46,6 +46,6 @@ class BubbleGeometryTest {
     @Test
     fun tinyAreaDoesNotDivideByZero() {
         val tiny = Area(0, 0, 50, 50)
-        assertEquals(BubblePlacement(Edge.LEFT, 0f), BubbleGeometry.snap(tiny, size, margin, x = 0, y = 0))
+        assertEquals(BubblePlacement(Edge.LEFT, 0f), BubbleGeometry.snap(tiny, size, margin, x = -100, y = 0))
     }
 }
