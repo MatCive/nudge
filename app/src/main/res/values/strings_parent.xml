@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parent_open">Parent area</string>
+    <string name="parent_title">Parent area</string>
+    <string name="parent_autosave">Changes are saved automatically and apply to the next question.</string>
+    <string name="parent_save">Save</string>
+    <string name="parent_add">Add</string>
+
+    <!-- PIN -->
+    <string name="pin_create_title">Create the parent PIN</string>
+    <string name="pin_create_body">The parent area (profile, limits, tutor connection) is protected by a PIN. Choose one your child doesn\'t know.</string>
+    <string name="pin_enter_title">Parent area</string>
+    <string name="pin_enter_body">Enter the parent PIN.</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_confirm">Repeat the PIN</string>
+    <string name="pin_create_button">Create PIN</string>
+    <string name="pin_enter_button">Unlock</string>
+    <string name="pin_wrong">Wrong PIN.</string>
+    <string name="pin_locked">Too many attempts. Try again in %1$d seconds.</string>
+    <string name="pin_mismatch">The two PINs don\'t match.</string>
+    <string name="pin_invalid">The PIN must have %1$d to %2$d digits.</string>
+    <string name="pin_forgot">Forgot the PIN? In Android Settings → Apps → Nudge → Storage, clear the data: the profile and the tutor connection are reset too.</string>
+    <string name="parent_pin_title">PIN</string>
+    <string name="parent_change_pin">Change PIN</string>
+
+    <!-- Consent -->
+    <string name="parent_consent_title">Consent</string>
+    <string name="parent_consent_body">As a parent, I agree that my child\'s questions, the images they send and the profile below are sent to an AI service (Anthropic\'s Claude, through the Nudge server) to give study help. Nothing is used to train AI models.</string>
+    <string name="parent_consent_required">Without consent the tutor doesn\'t answer.</string>
+
+    <!-- Student -->
+    <string name="parent_student_title">Student</string>
+    <string name="parent_nickname">Name or nickname (optional)</string>
+    <string name="parent_nickname_hint">Only used by the tutor to address your child. A nickname is enough.</string>
+    <string name="parent_birth_year">Year of birth</string>
+    <string name="parent_school">School</string>
+    <string name="school_primary">Primary school</string>
+    <string name="school_lower_secondary">Lower secondary (scuola media)</string>
+    <string name="school_upper_secondary">Upper secondary (superiori)</string>
+    <string name="school_university">University</string>
+    <string name="parent_track">Type of school or track (e.g. liceo scientifico)</string>
+    <string name="parent_school_year">Class / year (e.g. 2)</string>
+    <string name="parent_subjects">Subjects</string>
+    <string name="parent_other_subject">Other subject</string>
+
+    <!-- Tutor -->
+    <string name="parent_tutor_title">How the tutor helps</string>
+    <string name="parent_help_level">Help level</string>
+    <string name="help_hints">Hints only: small hints and questions, the student does every step</string>
+    <string name="help_guide">Step by step (recommended): one step at a time, solution only on request</string>
+    <string name="help_explain">Full explanations: explains the idea with examples, solution after trying</string>
+    <string name="parent_tone">Tone</string>
+    <string name="tone_friendly">Friendly</string>
+    <string name="tone_calm">Calm and reassuring</string>
+    <string name="tone_playful">Playful</string>
+    <string name="parent_language">Language of the answers</string>
+    <string name="parent_language_it">Italian</string>
+    <string name="parent_language_en">English</string>
+    <string name="parent_notes">Notes for the tutor (optional)</string>
+    <string name="parent_notes_hint">E.g. learning difficulties, what to focus on, how your child likes to be helped.</string>
+
+    <!-- Support -->
+    <string name="parent_support_title">Learning support</string>
+    <string name="parent_larger_text">Larger text in the chat</string>
+    <string name="parent_short_sentences">Short sentences and simple words</string>
+
+    <!-- Limits -->
+    <string name="parent_limits_title">Limits</string>
+    <string name="parent_daily_limit">Questions per day on this tablet</string>
+    <string name="parent_daily_limit_hint">Leave empty for no limit. The monthly budget is set on the admin page.</string>
+
+    <!-- Chat -->
+    <string name="chat_setup_needed">A parent needs to finish the setup in the parent area (consent) before the tutor can answer.</string>
+</resources>

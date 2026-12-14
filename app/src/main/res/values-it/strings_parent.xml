@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parent_open">Area genitore</string>
+    <string name="parent_title">Area genitore</string>
+    <string name="parent_autosave">Le modifiche vengono salvate subito e valgono dalla prossima domanda.</string>
+    <string name="parent_save">Salva</string>
+    <string name="parent_add">Aggiungi</string>
+
+    <!-- PIN -->
+    <string name="pin_create_title">Crea il PIN genitore</string>
+    <string name="pin_create_body">L\'area genitore (profilo, limiti, collegamento al tutor) è protetta da un PIN. Scegline uno che tuo figlio o tua figlia non conosce.</string>
+    <string name="pin_enter_title">Area genitore</string>
+    <string name="pin_enter_body">Inserisci il PIN genitore.</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_confirm">Ripeti il PIN</string>
+    <string name="pin_create_button">Crea PIN</string>
+    <string name="pin_enter_button">Sblocca</string>
+    <string name="pin_wrong">PIN sbagliato.</string>
+    <string name="pin_locked">Troppi tentativi. Riprova tra %1$d secondi.</string>
+    <string name="pin_mismatch">I due PIN non coincidono.</string>
+    <string name="pin_invalid">Il PIN deve avere da %1$d a %2$d cifre.</string>
+    <string name="pin_forgot">PIN dimenticato? In Impostazioni di Android → App → Nudge → Memoria archiviazione, cancella i dati: si azzerano anche il profilo e il collegamento al tutor.</string>
+    <string name="parent_pin_title">PIN</string>
+    <string name="parent_change_pin">Cambia PIN</string>
+
+    <!-- Consenso -->
+    <string name="parent_consent_title">Consenso</string>
+    <string name="parent_consent_body">Come genitore, acconsento che le domande di mio figlio o mia figlia, le immagini che invia e il profilo qui sotto siano inviati a un servizio di intelligenza artificiale (Claude di Anthropic, tramite il server di Nudge) per dare aiuto nello studio. Nulla viene usato per addestrare modelli di AI.</string>
+    <string name="parent_consent_required">Senza consenso il tutor non risponde.</string>
+
+    <!-- Studente -->
+    <string name="parent_student_title">Studente</string>
+    <string name="parent_nickname">Nome o soprannome (facoltativo)</string>
+    <string name="parent_nickname_hint">Serve solo al tutor per rivolgersi a tuo figlio o tua figlia. Basta un soprannome.</string>
+    <string name="parent_birth_year">Anno di nascita</string>
+    <string name="parent_school">Scuola</string>
+    <string name="school_primary">Scuola primaria</string>
+    <string name="school_lower_secondary">Scuola media</string>
+    <string name="school_upper_secondary">Scuola superiore</string>
+    <string name="school_university">Università</string>
+    <string name="parent_track">Tipo di scuola o indirizzo (es. liceo scientifico)</string>
+    <string name="parent_school_year">Classe / anno (es. 2)</string>
+    <string name="parent_subjects">Materie</string>
+    <string name="parent_other_subject">Altra materia</string>
+
+    <!-- Tutor -->
+    <string name="parent_tutor_title">Come aiuta il tutor</string>
+    <string name="parent_help_level">Livello di aiuto</string>
+    <string name="help_hints">Solo indizi: piccoli suggerimenti e domande, lo studente fa ogni passaggio</string>
+    <string name="help_guide">Passo passo (consigliato): un passaggio alla volta, soluzione solo se richiesta</string>
+    <string name="help_explain">Spiegazioni complete: spiega il concetto con esempi, soluzione dopo aver provato</string>
+    <string name="parent_tone">Tono</string>
+    <string name="tone_friendly">Amichevole</string>
+    <string name="tone_calm">Calmo e rassicurante</string>
+    <string name="tone_playful">Giocoso</string>
+    <string name="parent_language">Lingua delle risposte</string>
+    <string name="parent_language_it">Italiano</string>
+    <string name="parent_language_en">Inglese</string>
+    <string name="parent_notes">Note per il tutor (facoltative)</string>
+    <string name="parent_notes_hint">Es. difficoltà di apprendimento, su cosa insistere, come preferisce essere aiutato.</string>
+
+    <!-- Supporto -->
+    <string name="parent_support_title">Supporto all\'apprendimento</string>
+    <string name="parent_larger_text">Testo più grande nella chat</string>
+    <string name="parent_short_sentences">Frasi brevi e parole semplici</string>
+
+    <!-- Limiti -->
+    <string name="parent_limits_title">Limiti</string>
+    <string name="parent_daily_limit">Domande al giorno su questo tablet</string>
+    <string name="parent_daily_limit_hint">Lascia vuoto per nessun limite. Il budget mensile si imposta nella pagina di amministrazione.</string>
+
+    <!-- Chat -->
+    <string name="chat_setup_needed">Un genitore deve completare la configurazione nell\'area genitore (consenso) prima che il tutor possa rispondere.</string>
+</resources>

@@ -58,25 +58,38 @@ function parseMessage(value: unknown, index: number): TutorMessage {
   return images ? { role, text, images } : { role, text };
 }
 
+function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
+  return allowed.includes(value as T) ? (value as T) : undefined;
+}
+
+const SCHOOL_LEVELS = ["primary", "lower_secondary", "upper_secondary", "university"] as const;
+const HELP_LEVELS = ["hints", "guide", "explain"] as const;
+const TONES = ["friendly", "calm", "playful"] as const;
+
 function parseProfile(value: unknown): StudentProfile | undefined {
   if (value === undefined || value === null) return undefined;
   if (!isObject(value)) throw new ValidationError("profile must be an object");
   const subjects = Array.isArray(value.subjects)
     ? value.subjects.filter((s): s is string => typeof s === "string" && s.trim() !== "").slice(0, 30).map((s) => s.slice(0, 60))
     : undefined;
-  const helpStyle = value.helpStyle === "explain" ? "explain" : value.helpStyle === "guide" ? "guide" : undefined;
   const profile: StudentProfile = {
     nickname: optionalString(value.nickname, "profile.nickname", 40),
     age: optionalNumber(value.age, "profile.age", 6, 99),
-    schoolLevel: optionalString(value.schoolLevel, "profile.schoolLevel", 40),
+    schoolLevel: oneOf(value.schoolLevel, SCHOOL_LEVELS),
+    schoolTrack: optionalString(value.schoolTrack, "profile.schoolTrack", 80),
     schoolYear: optionalNumber(value.schoolYear, "profile.schoolYear", 1, 13),
-    schoolType: optionalString(value.schoolType, "profile.schoolType", 80),
     subjects: subjects && subjects.length > 0 ? subjects : undefined,
-    notes: optionalString(value.notes, "profile.notes"),
-    helpStyle,
     language: optionalString(value.language, "profile.language", 20),
+    tone: oneOf(value.tone, TONES),
+    helpLevel: oneOf(value.helpLevel, HELP_LEVELS),
+    shortSentences: value.shortSentences === true ? true : undefined,
+    notes: optionalString(value.notes, "profile.notes"),
   };
-  return profile;
+  // Drop empty fields so the same profile always gives the same prompt.
+  for (const key of Object.keys(profile) as (keyof StudentProfile)[]) {
+    if (profile[key] === undefined) delete profile[key];
+  }
+  return Object.keys(profile).length > 0 ? profile : undefined;
 }
 
 /** Checks the shape and size of a request from the app. Throws ValidationError. */

@@ -65,6 +65,8 @@ fun ChatScreen(
     pendingImages: List<ChatImage>,
     busy: Boolean,
     connected: Boolean,
+    setupDone: Boolean,
+    largerText: Boolean,
     onSend: (String) -> Unit,
     onStop: () -> Unit,
     onRetry: () -> Unit,
@@ -94,14 +96,16 @@ fun ChatScreen(
             }
             HorizontalDivider()
 
-            if (!connected) {
-                NotConnectedCard(onConnect)
+            if (!connected || !setupDone) {
+                NotConnectedCard(if (!connected) R.string.chat_not_connected else R.string.chat_setup_needed, onConnect)
             }
 
-            ConversationView(messages = messages, modifier = Modifier.weight(1f).fillMaxWidth())
+            ConversationView(messages = messages, largerText = largerText, modifier = Modifier.weight(1f).fillMaxWidth())
 
             val last = messages.lastOrNull()
-            if (!busy && last?.state == MessageState.ERROR && last.error != TutorError.NOT_CONNECTED) {
+            if (!busy && last?.state == MessageState.ERROR && last.error != TutorError.NOT_CONNECTED &&
+                last.error != TutorError.NO_CONSENT && last.error != TutorError.DAILY_LIMIT
+            ) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center) {
                     OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.chat_retry)) }
                 }
@@ -135,7 +139,7 @@ fun ChatScreen(
                             onSend(input)
                             input = ""
                         },
-                        enabled = connected && (input.isNotBlank() || pendingImages.isNotEmpty()),
+                        enabled = connected && setupDone && (input.isNotBlank() || pendingImages.isNotEmpty()),
                         modifier = Modifier.heightIn(min = 56.dp),
                     ) {
                         Text(stringResource(R.string.chat_send))
@@ -162,12 +166,12 @@ fun ChatScreen(
 }
 
 @Composable
-private fun NotConnectedCard(onConnect: () -> Unit) {
+private fun NotConnectedCard(message: Int, onConnect: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.chat_not_connected), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(message), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(8.dp))
-            Button(onClick = onConnect) { Text(stringResource(R.string.connect_open)) }
+            Button(onClick = onConnect) { Text(stringResource(R.string.parent_open)) }
         }
     }
 }
@@ -201,9 +205,10 @@ private fun PendingImages(images: List<ChatImage>, onRemove: (Long) -> Unit) {
 
 /** JSON for chat.js: the messages with the texts the student should see. */
 @Composable
-private fun conversationJson(messages: List<ChatMessage>): String {
+private fun conversationJson(messages: List<ChatMessage>, largerText: Boolean): String {
     val notes = mapOf(
         TutorError.NOT_CONNECTED to stringResource(R.string.chat_error_not_connected),
+        TutorError.NO_CONSENT to stringResource(R.string.chat_setup_needed),
         TutorError.UNAUTHORIZED to stringResource(R.string.chat_error_unauthorized),
         TutorError.BUDGET to stringResource(R.string.chat_error_budget),
         TutorError.DAILY_LIMIT to stringResource(R.string.chat_error_daily),
@@ -216,7 +221,7 @@ private fun conversationJson(messages: List<ChatMessage>): String {
         TutorError.GENERIC to stringResource(R.string.chat_error_generic),
     )
     val empty = stringResource(R.string.chat_empty)
-    return remember(messages, notes, empty) {
+    return remember(messages, notes, empty, largerText) {
         val array = JSONArray()
         for (m in messages) {
             val thumbs = JSONArray()
@@ -231,13 +236,13 @@ private fun conversationJson(messages: List<ChatMessage>): String {
                     .put("note", m.error?.let { notes[it] } ?: ""),
             )
         }
-        JSONObject().put("messages", array).put("empty", empty).toString()
+        JSONObject().put("messages", array).put("empty", empty).put("textScale", if (largerText) 1.25 else 1.0).toString()
     }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun ConversationView(messages: List<ChatMessage>, modifier: Modifier = Modifier) {
+private fun ConversationView(messages: List<ChatMessage>, largerText: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(false) }
     val webView = remember {
@@ -258,7 +263,7 @@ private fun ConversationView(messages: List<ChatMessage>, modifier: Modifier = M
     // Rendering the whole conversation is cheap but resets the scroll; while an answer streams,
     // only that message is updated.
     val structure = remember { arrayOfNulls<List<Pair<Long, MessageState>>>(1) }
-    val json = conversationJson(messages)
+    val json = conversationJson(messages, largerText)
     LaunchedEffect(ready, json) {
         if (!ready) return@LaunchedEffect
         val shape = messages.map { it.id to it.state }

@@ -14,13 +14,14 @@ import androidx.lifecycle.lifecycleScope
 import app.nudge.tutor.BuildConfig
 import app.nudge.tutor.ui.ConnectScreen
 import app.nudge.tutor.ui.ConnectUiState
+import app.nudge.tutor.ui.PinGate
 import app.nudge.tutor.ui.theme.NudgeTheme
 import kotlinx.coroutines.launch
 
 /**
  * Connects this device to the tutor proxy with a one-time code from the admin page.
  * Opened from the main screen, or by the admin page's link (nudge://pair?server=…&code=…):
- * the link only fills in the fields, the person still has to confirm.
+ * the link only fills in the fields, the person still has to confirm. Behind the parent PIN.
  */
 class ConnectActivity : ComponentActivity() {
 
@@ -35,6 +36,7 @@ class ConnectActivity : ComponentActivity() {
         setContent {
             val connection by TutorConfig.connection.collectAsState()
             NudgeTheme {
+                PinGate(onCancel = { finish() }) {
                 ConnectScreen(
                     state = ui,
                     connection = connection,
@@ -44,6 +46,7 @@ class ConnectActivity : ComponentActivity() {
                     onDisconnect = { TutorConfig.clear(this) },
                     onClose = { finish() },
                 )
+                }
             }
         }
     }
