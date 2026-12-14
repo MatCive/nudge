@@ -49,6 +49,11 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ADMIN_PASSWORD: ${{ secrets.NUDGE_ADMIN_PASSWORD }}
+      # Optional second provider (phase 8, docs/LOCAL_MODELS.md).
+      COMPAT_BASE_URL: ${{ secrets.COMPAT_BASE_URL }}
+      COMPAT_API_KEY: ${{ secrets.COMPAT_API_KEY }}
+      COMPAT_ACCESS_CLIENT_ID: ${{ secrets.COMPAT_ACCESS_CLIENT_ID }}
+      COMPAT_ACCESS_CLIENT_SECRET: ${{ secrets.COMPAT_ACCESS_CLIENT_SECRET }}
     steps:
       - name: Check secrets
         id: secrets
@@ -93,8 +98,13 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         run: |
           secrets="$RUNNER_TEMP/secrets.json"
+          # Optional secrets are left out when empty.
           jq -n --arg a "$ANTHROPIC_API_KEY" --arg p "$ADMIN_PASSWORD" \
-            '{ANTHROPIC_API_KEY: $a, ADMIN_PASSWORD: $p}' > "$secrets"
+            --arg cu "$COMPAT_BASE_URL" --arg ck "$COMPAT_API_KEY" \
+            --arg ci "$COMPAT_ACCESS_CLIENT_ID" --arg cs "$COMPAT_ACCESS_CLIENT_SECRET" \
+            '{ANTHROPIC_API_KEY: $a, ADMIN_PASSWORD: $p, COMPAT_BASE_URL: $cu, COMPAT_API_KEY: $ck,
+              COMPAT_ACCESS_CLIENT_ID: $ci, COMPAT_ACCESS_CLIENT_SECRET: $cs}
+             | with_entries(select(.value != ""))' > "$secrets"
           npx wrangler deploy --secrets-file "$secrets" | tee "$RUNNER_TEMP/deploy.log"
           rm -f "$secrets"
           url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -n1)"

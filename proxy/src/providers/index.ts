@@ -1,15 +1,33 @@
 import type { TutorProvider } from "../types";
 import { ClaudeProvider } from "./claude";
+import { OpenAICompatProvider } from "./openaiCompat";
 
 export interface ProviderEnv {
   ANTHROPIC_API_KEY?: string;
+  /** Second provider (phase 8): any OpenAI-compatible chat completions endpoint. */
+  COMPAT_BASE_URL?: string;
+  COMPAT_API_KEY?: string;
+  COMPAT_ACCESS_CLIENT_ID?: string;
+  COMPAT_ACCESS_CLIENT_SECRET?: string;
 }
 
-/** Picks the adapter for a model id. Only Claude for now; phase 8 adds another provider. */
-export function providerFor(model: string, env: ProviderEnv): TutorProvider {
-  if (model.startsWith("claude-")) {
-    if (!env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
-    return new ClaudeProvider(env.ANTHROPIC_API_KEY);
+export type ProviderId = "claude" | "compat";
+
+export function compatConfigured(env: ProviderEnv): boolean {
+  return !!env.COMPAT_BASE_URL;
+}
+
+/** Picks the adapter chosen on the admin page. */
+export function providerFor(provider: ProviderId, env: ProviderEnv): TutorProvider {
+  if (provider === "compat") {
+    if (!env.COMPAT_BASE_URL) throw new Error("COMPAT_BASE_URL is not set");
+    return new OpenAICompatProvider({
+      baseUrl: env.COMPAT_BASE_URL,
+      apiKey: env.COMPAT_API_KEY,
+      accessClientId: env.COMPAT_ACCESS_CLIENT_ID,
+      accessClientSecret: env.COMPAT_ACCESS_CLIENT_SECRET,
+    });
   }
-  throw new Error(`No provider for model ${model}`);
+  if (!env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
+  return new ClaudeProvider(env.ANTHROPIC_API_KEY);
 }

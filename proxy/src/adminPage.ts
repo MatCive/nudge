@@ -80,6 +80,21 @@ export const ADMIN_PAGE = /* html */ `<!doctype html>
 
   <section>
     <h2 data-t="settings.title"></h2>
+    <label for="provider" data-t="settings.provider"></label>
+    <select id="provider">
+      <option value="claude" data-t="provider.claude"></option>
+      <option value="compat" data-t="provider.compat"></option>
+    </select>
+    <p class="hint" id="compatState"></p>
+    <div id="compatFields">
+      <label for="compatModel" data-t="settings.compatModel"></label>
+      <input id="compatModel" type="text" maxlength="100" autocomplete="off">
+      <p class="hint" data-t="settings.compatModelHint"></p>
+      <label for="compatInputUsd" data-t="settings.compatInput"></label>
+      <input id="compatInputUsd" type="number" min="0" step="0.01">
+      <label for="compatOutputUsd" data-t="settings.compatOutput"></label>
+      <input id="compatOutputUsd" type="number" min="0" step="0.01">
+    </div>
     <label for="model" data-t="settings.model"></label>
     <select id="model"></select>
     <p class="hint" data-t="settings.modelHint"></p>
@@ -139,7 +154,16 @@ const T = {
   "pair.open": ["Collega Nudge su questo tablet", "Connect Nudge on this tablet"],
   "pair.manual": ["Altrimenti, in Nudge apri «Collega al tutor» e inserisci questo indirizzo e il codice:", "Otherwise, in Nudge open “Connect to the tutor” and enter this address and the code:"],
   "settings.title": ["Impostazioni", "Settings"],
-  "settings.model": ["Modello", "Model"],
+  "settings.provider": ["Chi risponde", "Who answers"],
+  "provider.claude": ["Claude (Anthropic)", "Claude (Anthropic)"],
+  "provider.compat": ["Secondo provider (compatibile OpenAI: Gemini, OpenAI, PC di casa)", "Second provider (OpenAI-compatible: Gemini, OpenAI, home PC)"],
+  "compat.ready": ["Secondo provider configurato.", "Second provider is set up."],
+  "compat.missing": ["Secondo provider non configurato: aggiungi il secret COMPAT_BASE_URL (vedi docs/LOCAL_MODELS.md).", "Second provider not set up: add the COMPAT_BASE_URL secret (see docs/LOCAL_MODELS.md)."],
+  "settings.compatModel": ["Modello del secondo provider", "Second provider model"],
+  "settings.compatModelHint": ["Il nome esatto del modello, come lo scrive il provider (deve leggere le immagini).", "The exact model name as the provider writes it (it must read images)."],
+  "settings.compatInput": ["Prezzo input ($ per milione di token, 0 se gratis)", "Input price ($ per million tokens, 0 if free)"],
+  "settings.compatOutput": ["Prezzo output ($ per milione di token)", "Output price ($ per million tokens)"],
+  "settings.model": ["Modello Claude", "Claude model"],
   "settings.modelHint": ["Vale da subito, senza aggiornare l'app. Opus: il migliore. Sonnet: circa metà prezzo. Haiku: molto economico, meno bravo.", "Applies at once, no app update. Opus: best. Sonnet: about half the price. Haiku: very cheap, less capable."],
   "settings.effort": ["Ragionamento", "Reasoning effort"],
   "effort.low": ["Basso (più veloce ed economico)", "Low (faster, cheaper)"],
@@ -219,8 +243,10 @@ function render() {
   });
   $("devices").replaceChildren(...(list.length ? list : [el("p", {}, t("devices.none"))]));
   $("model").replaceChildren(...state.models.map((m) => el("option", { value: m }, m)));
-  ["model", "effort", "monthlyBudgetEur", "deviceMonthlyBudgetEur", "deviceDailyRequests", "deviceRequestsPerMinute", "eurPerUsd"]
+  ["provider", "model", "compatModel", "compatInputUsd", "compatOutputUsd", "effort", "monthlyBudgetEur", "deviceMonthlyBudgetEur", "deviceDailyRequests", "deviceRequestsPerMinute", "eurPerUsd"]
     .forEach((k) => { $(k).value = s[k]; });
+  $("compatState").textContent = t(state.compatConfigured ? "compat.ready" : "compat.missing");
+  showProvider();
 }
 
 async function load() {
@@ -261,10 +287,15 @@ $("pairButton").onclick = async () => {
   } catch (e) { alert(t("error")); }
 };
 
+function showProvider() {
+  $("compatFields").classList.toggle("hidden", $("provider").value !== "compat");
+}
+$("provider").onchange = showProvider;
+
 $("saveSettings").onclick = async () => {
   const body = {};
-  ["model", "effort"].forEach((k) => { body[k] = $(k).value; });
-  ["monthlyBudgetEur", "deviceMonthlyBudgetEur", "deviceDailyRequests", "deviceRequestsPerMinute", "eurPerUsd"]
+  ["provider", "model", "compatModel", "effort"].forEach((k) => { body[k] = $(k).value; });
+  ["compatInputUsd", "compatOutputUsd", "monthlyBudgetEur", "deviceMonthlyBudgetEur", "deviceDailyRequests", "deviceRequestsPerMinute", "eurPerUsd"]
     .forEach((k) => { body[k] = Number($(k).value); });
   try {
     await api("/admin/api/settings", body);

@@ -34,8 +34,9 @@ export interface TokenCounts {
   cacheWriteTokens: number;
 }
 
-export function costUsd(model: string, tokens: TokenCounts): number {
-  const p = priceFor(model);
+/** Cost of one call; [price] overrides the table (the second provider's price from the settings). */
+export function costUsd(model: string, tokens: TokenCounts, price?: Price): number {
+  const p = price ?? priceFor(model);
   return (
     (tokens.inputTokens * p.input +
       tokens.outputTokens * p.output +

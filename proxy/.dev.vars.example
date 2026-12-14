@@ -1,3 +1,6 @@
 # Copy to .dev.vars for `npm run dev`. Never commit real values.
 ANTHROPIC_API_KEY=sk-ant-...
 ADMIN_PASSWORD=choose-a-long-password
+# Optional second provider (docs/LOCAL_MODELS.md)
+# COMPAT_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+# COMPAT_API_KEY=...
