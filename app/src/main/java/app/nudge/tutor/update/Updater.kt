@@ -54,7 +54,7 @@ sealed interface UpdateState {
 /**
  * In-app updates outside the Play Store.
  *
- * The release workflow publishes, on a public GitHub Releases page:
+ * The release workflow publishes, on this repository's GitHub Releases page:
  *   latest.json  { "versionCode": 12, "versionName": "0.0.1", "apk": "https://…/nudge-12.apk",
  *                  "sha256": "…", "size": 123, "minSdk": 29, "notes": { "en": "…" } }
  *   nudge-12.apk  (signed with the same key as the installed app)

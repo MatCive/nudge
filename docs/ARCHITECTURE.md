@@ -67,7 +67,7 @@ after rotation.
 
 | Class | Role |
 | --- | --- |
-| `update/Updater` | Reads `latest.json` from the public releases page, downloads and verifies the APK (SHA-256, package, versionCode) and installs it with `PackageInstaller` (system prompt). Exposes an `UpdateState` `StateFlow`. |
+| `update/Updater` | Reads `latest.json` from the latest GitHub Release, downloads and verifies the APK (SHA-256, package, versionCode) and installs it with `PackageInstaller` (system prompt). Exposes an `UpdateState` `StateFlow`. |
 | `update/UpdateRules` | Pure rules (is it newer, when to check, URL resolution, notes language); unit-tested. |
 | `update/UpdateInstallReceiver` | Receives the installer's result and shows the system prompt. |
 | `ui/UpdateSection` | Update status and card under the version number on the main screen. |

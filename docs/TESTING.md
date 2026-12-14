@@ -17,7 +17,7 @@ You do this only once.
 
 1. Open **Chrome** (or Samsung Internet) on the tablet.
 2. Go to <https://github.com> and sign in with the account that owns the repository.
-   The downloads are private, so GitHub asks you to be signed in.
+   GitHub only lets signed-in users download test builds from Actions.
 
 ### 1b. Turn off Auto Blocker (Blocco automatico)
 

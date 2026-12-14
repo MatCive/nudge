@@ -4,19 +4,16 @@ name: Publish release
 # How to run it: Actions -> Publish release -> Run workflow (see docs/RELEASES.md).
 #
 # It takes the APK that the "Android build" workflow already built and tested for `main`
-# (same file testers can download from Actions), checks it, and creates a GitHub Release with:
+# (same file testers can download from Actions), checks it, and creates a GitHub Release
+# of this repository with:
 #   nudge-<build>.apk   the app
 #   latest.json         what the app reads to find out about new versions
-# on a PUBLIC releases repository (this repository is private, so the app could not
-# download from it without a password).
+# The app reads https://github.com/<owner>/<repo>/releases/latest/download/latest.json
+# (nudge.updateUrl in gradle.properties).
 #
-# One-time setup (Settings -> Secrets and variables -> Actions):
-#   Secret   RELEASES_TOKEN     fine-grained token with "Contents: read and write" on the
-#                               releases repository only
-#   Variable RELEASES_REPO      optional, default "<owner>/nudge-releases". Must match
-#                               nudge.updateUrl in gradle.properties
-#   Variable SIGNING_CERT_SHA256 optional: SHA-256 of the signing certificate; the release
-#                               stops if the APK is signed with another key
+# Optional variable (Settings -> Secrets and variables -> Actions -> Variables):
+#   SIGNING_CERT_SHA256  SHA-256 of the signing certificate; the release stops if the APK
+#                        is signed with another key
 
 on:
   workflow_dispatch:
@@ -27,7 +24,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -39,18 +36,11 @@ jobs:
     name: Publish latest main build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      RELEASES_REPO: ${{ vars.RELEASES_REPO || format('{0}/nudge-releases', github.repository_owner) }}
     steps:
-      - name: Check setup
-        env:
-          HAS_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
+      - name: Check branch
         run: |
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::Run this workflow from the main branch."; exit 1
-          fi
-          if [ "$HAS_TOKEN" != "true" ]; then
-            echo "::error::Secret RELEASES_TOKEN is missing. See docs/RELEASES.md, one-time setup."; exit 1
           fi
 
       - name: Find the latest successful build of main
@@ -135,7 +125,7 @@ jobs:
           MIN_SDK: ${{ steps.apk.outputs.min_sdk }}
         run: |
           tag="v$VERSION_NAME-build.$NUMBER"
-          apk_url="https://github.com/$RELEASES_REPO/releases/download/$tag/nudge-$NUMBER.apk"
+          apk_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/nudge-$NUMBER.apk"
           jq -n \
             --argjson versionCode "$NUMBER" \
             --arg versionName "$VERSION_NAME" \
@@ -151,13 +141,13 @@ jobs:
 
       - name: Create the release
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.manifest.outputs.tag }}
           NUMBER: ${{ steps.build.outputs.number }}
           VERSION_NAME: ${{ steps.apk.outputs.version_name }}
           SHA: ${{ steps.build.outputs.sha }}
         run: |
-          if gh release view "$TAG" -R "$RELEASES_REPO" > /dev/null 2>&1; then
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "::error::Build $NUMBER is already published ($TAG). Merge something new into main first."
             exit 1
           fi
@@ -169,10 +159,11 @@ jobs:
             echo "Install: download \`nudge-$NUMBER.apk\` on the tablet and open it."
             echo "Nudge checks this page by itself and offers the update in the app."
           } > dist/body.md
-          gh release create "$TAG" -R "$RELEASES_REPO" \
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+            --target "$SHA" \
             --title "Nudge $VERSION_NAME ($NUMBER)" \
             --notes-file dist/body.md \
             --latest \
             "dist/nudge-$NUMBER.apk" dist/latest.json
           echo "### Published Nudge $VERSION_NAME ($NUMBER)" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://github.com/$RELEASES_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
