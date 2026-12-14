@@ -71,6 +71,26 @@ Every time code is pushed, GitHub builds a new APK (the Android install file).
 
 ## 4. Update to a newer build
 
+### From inside the app (published releases)
+
+Builds published with the **Publish release** workflow (see [RELEASES.md](RELEASES.md))
+can be installed without leaving Nudge:
+
+1. Open Nudge. At the bottom, under the version, it says **Checking for updates…
+   (Cerco aggiornamenti…)** and then either **Nudge is up to date (Nudge è aggiornata)**
+   or a card **New version available (Nuova versione disponibile)**.
+   You can check again at any time with **Check for updates (Cerca aggiornamenti)**.
+2. Tap **Download and install (Scarica e installa)**.
+3. **Only the first time:** Nudge asks to **Allow updates (Consenti gli aggiornamenti)**.
+   Tap it, turn on **Allow from this source (Consenti da questa fonte)** and go back with
+   the Back button. The download starts by itself.
+4. Android asks **Do you want to update this app? (Vuoi aggiornare questa app?)**:
+   tap **Update (Aggiorna)**.
+5. Nudge closes while it is updated. Open it again: the version at the bottom shows the
+   new build number.
+
+### By hand (any build, including pull requests)
+
 Repeat steps 2 and 3 with the newer build. Android shows **Update (Aggiorna)** instead
 of Install, and anything the app has saved is kept.
 
