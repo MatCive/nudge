@@ -7,7 +7,7 @@ High-level view of Nudge. This document grows phase by phase.
 ```
 ┌──────────────────────── Android device ────────────────────────┐
 │  Nudge app (Kotlin, Jetpack Compose)                            │
-│   ├─ Floating bubble over other apps            (later phases)  │
+│   ├─ Floating bubble over other apps            (phase 1)       │
 │   ├─ Screen capture / crop / camera             (later phases)  │
 │   ├─ Chat + voice (speech-to-text, text-to-speech)              │
 │   ├─ Parent setup protected by PIN (age, school, rules)         │
@@ -33,6 +33,20 @@ High-level view of Nudge. This document grows phase by phase.
 | `proxy/` | Backend proxy (Cloudflare Worker) |
 | `docs/` | Architecture notes and the testing guide |
 | `.github/workflows/` | CI: lint, unit tests, debug APK |
+
+## Floating button (phase 1)
+
+| Class | Role |
+| --- | --- |
+| `overlay/OverlayService` | Foreground service (type `specialUse`) that owns the overlay windows: the bubble and its panel. Notification with Show/Stop actions. |
+| `overlay/StudySession` | Starts/stops the service and exposes its state (`STOPPED`, `VISIBLE`, `HIDDEN`) as a `StateFlow` for the UI. |
+| `overlay/BubbleGeometry` | Pure maths for snapping to the nearest edge; unit-tested. |
+| `overlay/BubblePrefs` | Remembers the bubble's side and vertical fraction, so its place survives rotation and restarts. |
+| `overlay/OverlayPermission` | "Display over other apps" check and settings intent. |
+
+The overlay uses classic Android views (not Compose), which need no lifecycle owner inside a
+service. On Android 12+ it draws through a window context, which reports the right screen size
+after rotation.
 
 ## Conventions
 

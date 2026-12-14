@@ -2,6 +2,34 @@
 <resources>
     <string name="welcome_title">Ciao, sono Nudge!</string>
     <string name="welcome_subtitle">Il tuo compagno di studio. Ti aiuto a capire gli esercizi, un passo alla volta.</string>
-    <string name="welcome_coming_soon">Questa è una versione di prova: il tutor arriverà presto.</string>
     <string name="version_label">Versione %1$s</string>
+
+    <string name="permission_title">Prima, un permesso</string>
+    <string name="permission_body">Mentre studi in altre app (browser, lettore PDF, app della scuola), Nudge mostra un piccolo pulsante rotondo sopra di esse. Per farlo, Android ti chiede di consentire \"Comparsa in primo piano\" (o \"Mostra sopra altre app\").</string>
+    <string name="permission_steps">Tocca il pulsante qui sotto, trova Nudge nell\'elenco e attiva l\'interruttore. Poi torna qui con il tasto Indietro.</string>
+    <string name="permission_button">Apri impostazioni</string>
+
+    <string name="session_start">Inizia a studiare</string>
+    <string name="session_stop">Smetti di studiare</string>
+    <string name="session_show">Mostra il pulsante</string>
+    <string name="session_hint_stopped">Quando inizi, il pulsante di Nudge resta sopra le altre app.</string>
+    <string name="session_hint_visible">Il pulsante di Nudge è sullo schermo. Trascinalo dove vuoi e toccalo quando ti serve aiuto.</string>
+    <string name="session_hint_hidden">Il pulsante è nascosto. Puoi mostrarlo di nuovo o terminare la sessione di studio.</string>
+
+    <string name="bubble_description">Nudge: chiedi aiuto</string>
+    <string name="panel_info_title">Ciao, sono qui!</string>
+    <string name="panel_info_message">Presto, quando mi tocchi, guarderò l\'esercizio sullo schermo e ti aiuterò a capirlo, passo dopo passo.</string>
+    <string name="panel_close">Chiudi</string>
+    <string name="panel_hide_title">Nascondere Nudge?</string>
+    <string name="panel_hide_message">Il pulsante sparisce fino alla prossima sessione di studio. Puoi farlo tornare dalla notifica o dall\'app Nudge.</string>
+    <string name="panel_hide_confirm">Nascondi</string>
+    <string name="panel_cancel">Annulla</string>
+
+    <string name="notification_channel_name">Sessione di studio</string>
+    <string name="notification_channel_description">Visibile mentre il pulsante flottante di Nudge è attivo.</string>
+    <string name="notification_title">Sessione di studio attiva</string>
+    <string name="notification_text">Tocca il pulsante di Nudge quando ti serve aiuto.</string>
+    <string name="notification_text_hidden">Il pulsante di Nudge è nascosto.</string>
+    <string name="notification_action_show">Mostra pulsante</string>
+    <string name="notification_action_stop">Termina</string>
 </resources>

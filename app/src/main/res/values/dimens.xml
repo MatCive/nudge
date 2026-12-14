@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="bubble_size">60dp</dimen>
+    <!-- Gap between the floating button and the screen edge. -->
+    <dimen name="bubble_margin">8dp</dimen>
+</resources>
