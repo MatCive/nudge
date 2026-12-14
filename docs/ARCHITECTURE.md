@@ -41,7 +41,7 @@ High-level view of Nudge. This document grows phase by phase.
   `values/strings.xml` is English (the default) and `values-it/strings.xml` is Italian.
   The app follows the device language; Android 13+ also lets you choose it per app.
 - Package / application id: `app.nudge.tutor`.
-- minSdk 29 (Android 10), targetSdk 36 (Android 16), compileSdk 37 (required by current Compose libraries).
+- minSdk 29 (Android 10), targetSdk 36 (Android 16), compileSdk 37.2 (required by current Compose libraries).
 - Build: Gradle wrapper, version catalog in `gradle/libs.versions.toml`,
   Android Gradle plugin 9 with built-in Kotlin.
 - Debug builds are signed with the shared `app/debug.keystore` so each CI build
