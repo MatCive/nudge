@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Ciao, sono Nudge!</string>
+    <string name="welcome_subtitle">Il tuo compagno di studio. Ti aiuto a capire gli esercizi, un passo alla volta.</string>
+    <string name="welcome_coming_soon">Questa è una versione di prova: il tutor arriverà presto.</string>
+    <string name="version_label">Versione %1$s</string>
+</resources>

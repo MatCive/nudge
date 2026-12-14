@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Nudge</string>
+    <string name="welcome_title">Hi, I\'m Nudge!</string>
+    <string name="welcome_subtitle">Your study buddy. I\'ll help you understand your exercises, one step at a time.</string>
+    <string name="welcome_coming_soon">This is an early test version: the tutor is coming soon.</string>
+    <string name="version_label">Version %1$s</string>
+</resources>

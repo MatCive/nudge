@@ -1,0 +1,31 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing: only the shared debug keystore is committed
+*.jks
+*.keystore
+!app/debug.keystore
+
+# Secrets
+.env
+*.env
+secrets.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node / Cloudflare Worker
+node_modules/
+.wrangler/
+.dev.vars
