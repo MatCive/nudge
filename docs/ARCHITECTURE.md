@@ -8,7 +8,7 @@ High-level view of Nudge. This document grows phase by phase.
 ┌──────────────────────── Android device ────────────────────────┐
 │  Nudge app (Kotlin, Jetpack Compose)                            │
 │   ├─ Floating bubble over other apps            (phase 1)       │
-│   ├─ Screen capture + crop (phase 2), camera     (phase 6)       │
+│   ├─ Screen capture and crop                    (phase 2)       │
 │   ├─ Chat + voice (speech-to-text, text-to-speech)              │
 │   ├─ Parent setup protected by PIN (age, school, rules)         │
 │   └─ Local history                                              │
