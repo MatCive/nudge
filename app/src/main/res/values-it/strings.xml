@@ -12,13 +12,11 @@
     <string name="session_start">Inizia a studiare</string>
     <string name="session_stop">Smetti di studiare</string>
     <string name="session_show">Mostra il pulsante</string>
-    <string name="session_hint_stopped">Quando inizi, il pulsante di Nudge resta sopra le altre app.</string>
-    <string name="session_hint_visible">Il pulsante di Nudge è sullo schermo. Trascinalo dove vuoi e toccalo quando ti serve aiuto.</string>
+    <string name="session_hint_stopped">Quando inizi, il pulsante di Nudge resta sopra le altre app. Android ti chiederà di condividere lo schermo: Nudge lo guarda solo quando tocchi il pulsante.</string>
+    <string name="session_hint_visible">Il pulsante di Nudge è sullo schermo. Trascinalo dove vuoi e toccalo per mostrare a Nudge il tuo esercizio.</string>
     <string name="session_hint_hidden">Il pulsante è nascosto. Puoi mostrarlo di nuovo o terminare la sessione di studio.</string>
 
     <string name="bubble_description">Nudge: chiedi aiuto</string>
-    <string name="panel_info_title">Ciao, sono qui!</string>
-    <string name="panel_info_message">Presto, quando mi tocchi, guarderò l\'esercizio sullo schermo e ti aiuterò a capirlo, passo dopo passo.</string>
     <string name="panel_close">Chiudi</string>
     <string name="panel_hide_title">Nascondere Nudge?</string>
     <string name="panel_hide_message">Il pulsante sparisce fino alla prossima sessione di studio. Puoi farlo tornare dalla notifica o dall\'app Nudge.</string>
@@ -32,4 +30,23 @@
     <string name="notification_text_hidden">Il pulsante di Nudge è nascosto.</string>
     <string name="notification_action_show">Mostra pulsante</string>
     <string name="notification_action_stop">Termina</string>
+
+    <string name="panel_try_again">Riprova</string>
+    <string name="panel_protected_title">Non riesco a vedere questa schermata</string>
+    <string name="panel_protected_message">Questa app non permette di catturare lo schermo, quindi vedo solo nero. Presto potrai fotografare l\'esercizio o scegliere un\'immagine.</string>
+    <string name="panel_app_hidden_title">Non vedo quell\'app</string>
+    <string name="panel_app_hidden_message">Hai condiviso con me una sola app, e ora non è sullo schermo. Apri quell\'app e toccami di nuovo, oppure condividi di nuovo scegliendo \"Schermo intero\".</string>
+    <string name="panel_share_again">Condividi di nuovo</string>
+    <string name="panel_failed_title">Qualcosa è andato storto</string>
+    <string name="panel_failed_message">Non sono riuscito a catturare lo schermo. Riprova.</string>
+
+    <string name="preview_title">Cosa devo guardare?</string>
+    <string name="preview_hint">Trascina gli angoli per selezionare solo l\'esercizio, oppure invia tutto lo schermo.</string>
+    <string name="preview_retake">Rifai</string>
+    <string name="preview_whole_screen">Tutto lo schermo</string>
+    <string name="preview_use">Usa questa</string>
+    <string name="preview_ready_title">Ecco cosa vedrò</string>
+    <string name="preview_ready_hint">%1$d × %2$d px, %3$d KB. Presto la leggerò e ti aiuterò, passo dopo passo.</string>
+    <string name="preview_edit_again">Cambia selezione</string>
+    <string name="preview_done">Fatto</string>
 </resources>

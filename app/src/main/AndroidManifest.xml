@@ -6,6 +6,8 @@
     <!-- The study session runs as a foreground service with a notification -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Screen capture (MediaProjection) runs inside the same foreground service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -30,11 +32,28 @@
         <service
             android:name=".overlay.OverlayService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse|mediaProjection">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Floating study-help button shown over other apps during a study session" />
         </service>
+
+        <!-- Invisible: shows Android's screen-sharing dialog. Own task, so closing it returns
+             the student to the app they were studying in. -->
+        <activity
+            android:name=".capture.ProjectionConsentActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="app.nudge.tutor.consent"
+            android:theme="@style/Theme.Nudge.Transparent" />
+
+        <!-- Preview and crop of a capture, shown over the app the student is using. -->
+        <activity
+            android:name=".capture.CapturePreviewActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="app.nudge.tutor.capture" />
     </application>
 
 </manifest>

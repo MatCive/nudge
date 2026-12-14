@@ -2,4 +2,9 @@
 <resources>
     <!-- Window theme; colours and typography live in the Compose theme (ui/theme). -->
     <style name="Theme.Nudge" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Invisible activity that only hosts a system dialog. -->
+    <style name="Theme.Nudge.Transparent" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>
