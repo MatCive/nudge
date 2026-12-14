@@ -47,7 +47,7 @@ repository is public.
 
 ## 4. Deploy
 
-1. Repository → **Actions → Proxy → Run workflow** (branch `main`) → **Run workflow**.
+1. Repository → **Actions → Proxy → Run workflow**, choose the branch (`main`, or the pull request's branch to test it before merging) → **Run workflow**.
 2. When it is green, open the run: the summary shows the **address** of the tutor and of the
    admin page, e.g. `https://nudge-proxy.<name>.workers.dev/admin`.
 3. Send the address to Claude in the project chat: the next app build will have it pre-filled.
