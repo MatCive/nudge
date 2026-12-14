@@ -32,7 +32,7 @@ High-level view of Nudge. This document grows phase by phase.
 | `app/` | Android app module |
 | `proxy/` | Backend proxy (Cloudflare Worker) |
 | `docs/` | Architecture notes and the testing guide |
-| `.github/workflows/` | CI: lint, unit tests, debug APK |
+| `.github/workflows/` | CI: lint, unit tests, debug APK; publishing releases |
 
 ## Floating button (phase 1)
 
@@ -77,3 +77,14 @@ or sharing stopped, the next tap asks again.
   installs as an update of the previous one. The release key will never be committed.
 - Work is split into small GitHub issues grouped by milestone (one per phase).
   Each issue has a "How Matteo tests it" section.
+
+## In-app updates
+
+| Class | Role |
+| --- | --- |
+| `update/Updater` | Reads `latest.json` from the latest GitHub Release, downloads and verifies the APK (SHA-256, package, versionCode) and installs it with `PackageInstaller` (system prompt). Exposes an `UpdateState` `StateFlow`. |
+| `update/UpdateRules` | Pure rules (is it newer, when to check, URL resolution, notes language); unit-tested. |
+| `update/UpdateInstallReceiver` | Receives the installer's result and shows the system prompt. |
+| `ui/UpdateSection` | Update status and card under the version number on the main screen. |
+
+Publishing is described in [RELEASES.md](RELEASES.md).

@@ -21,7 +21,8 @@ build on an Android tablet, no developer tools needed.
 
 - `app/` – Android app (Kotlin, Jetpack Compose)
 - `proxy/` – backend proxy that keeps the AI key off the device (Cloudflare Worker, later phase)
-- `docs/` – [architecture](docs/ARCHITECTURE.md) and [testing guide](docs/TESTING.md)
+- `docs/` – [architecture](docs/ARCHITECTURE.md), [testing guide](docs/TESTING.md) and
+  [releases and in-app updates](docs/RELEASES.md)
 
 ## Build locally (developers)
 

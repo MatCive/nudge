@@ -18,7 +18,9 @@ import app.nudge.tutor.overlay.OverlayPermission
 import app.nudge.tutor.overlay.SessionState
 import app.nudge.tutor.overlay.StudySession
 import app.nudge.tutor.ui.HomeScreen
+import app.nudge.tutor.ui.UpdateSection
 import app.nudge.tutor.ui.theme.NudgeTheme
+import app.nudge.tutor.update.Updater
 
 class MainActivity : ComponentActivity() {
 
@@ -31,6 +33,7 @@ class MainActivity : ComponentActivity() {
         overlayAllowed = OverlayPermission.isGranted(this)
         setContent {
             val sessionState by StudySession.state.collectAsState()
+            val updateState by Updater.state.collectAsState()
             // The study-session notification (with its Stop button) needs this on Android 13+.
             // The session starts whatever the answer: without it the notification is just not shown.
             val notificationPermission = rememberLauncherForActivityResult(
@@ -51,6 +54,16 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     onStop = { StudySession.stop(this) },
+                    footer = {
+                        if (Updater.enabled) {
+                            UpdateSection(
+                                state = updateState,
+                                onCheck = { Updater.check() },
+                                onInstall = { Updater.install(this) },
+                                onAllowInstall = { Updater.openInstallPermissionSettings(this) },
+                            )
+                        }
+                    },
                 )
             }
         }
@@ -63,6 +76,7 @@ class MainActivity : ComponentActivity() {
         if (!overlayAllowed && StudySession.state.value != SessionState.STOPPED) {
             StudySession.stop(this)
         }
+        Updater.onAppResumed(this)
     }
 
     private fun needsNotificationPermission(): Boolean =

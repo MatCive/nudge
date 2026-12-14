@@ -6,6 +6,11 @@ plugins {
 // CI passes the GitHub Actions run number so every build installs over the previous one.
 val buildNumber: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
+// Address of latest.json for in-app updates (docs/RELEASES.md). Empty = updater hidden.
+// Override with -Pnudge.updateUrl=... or the NUDGE_UPDATE_URL environment variable.
+val updateUrl: String = System.getenv("NUDGE_UPDATE_URL")?.takeIf { it.isNotBlank() }
+    ?: (project.findProperty("nudge.updateUrl") as String?).orEmpty()
+
 android {
     namespace = "app.nudge.tutor"
     compileSdk {
@@ -20,6 +25,7 @@ android {
         targetSdk = 36
         versionCode = buildNumber
         versionName = "0.0.1"
+        buildConfigField("String", "UPDATE_URL", "\"$updateUrl\"")
     }
 
     signingConfigs {

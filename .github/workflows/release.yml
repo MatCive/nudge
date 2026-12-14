@@ -1,0 +1,169 @@
+name: Publish release
+
+# Publishes the latest successful build of `main` so tablets can update from inside the app.
+# How to run it: Actions -> Publish release -> Run workflow (see docs/RELEASES.md).
+#
+# It takes the APK that the "Android build" workflow already built and tested for `main`
+# (same file testers can download from Actions), checks it, and creates a GitHub Release
+# of this repository with:
+#   nudge-<build>.apk   the app
+#   latest.json         what the app reads to find out about new versions
+# The app reads https://github.com/<owner>/<repo>/releases/latest/download/latest.json
+# (nudge.updateUrl in gradle.properties).
+#
+# Optional variable (Settings -> Secrets and variables -> Actions -> Variables):
+#   SIGNING_CERT_SHA256  SHA-256 of the signing certificate; the release stops if the APK
+#                        is signed with another key
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "What's new (shown in the app). Leave empty to use the last commit message."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish latest main build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check branch
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow from the main branch."; exit 1
+          fi
+
+      - name: Find the latest successful build of main
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r run_id run_number head_sha < <(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0] | "\(.id) \(.run_number) \(.head_sha)"')
+          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
+            echo "::error::No successful 'Android build' run on main yet."; exit 1
+          fi
+          echo "Using build $run_number (run $run_id, commit $head_sha)"
+          {
+            echo "run_id=$run_id"
+            echo "number=$run_number"
+            echo "sha=$head_sha"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Download its APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.build.outputs.run_id }}
+          NUMBER: ${{ steps.build.outputs.number }}
+        run: |
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n "nudge-debug-$NUMBER" -D downloaded
+          mkdir -p dist
+          cp "downloaded/nudge-debug-$NUMBER.apk" "dist/nudge-$NUMBER.apk"
+
+      - name: Check the APK
+        id: apk
+        env:
+          NUMBER: ${{ steps.build.outputs.number }}
+          EXPECTED_CERT_SHA256: ${{ vars.SIGNING_CERT_SHA256 }}
+        run: |
+          apk="dist/nudge-$NUMBER.apk"
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          all=$("$tools/aapt2" dump badging "$apk")
+          badging=$(head -1 <<< "$all")
+          echo "$badging"
+          package=$(sed -n "s/.*package: name='\([^']*\)'.*/\1/p" <<< "$badging")
+          code=$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$badging")
+          name=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$badging")
+          [ "$package" = "app.nudge.tutor" ] || { echo "::error::Unexpected package $package"; exit 1; }
+          [ "$code" = "$NUMBER" ] || { echo "::error::versionCode $code is not build $NUMBER"; exit 1; }
+          certs=$("$tools/apksigner" verify --print-certs "$apk")
+          cert=$(sed -n 's/.*certificate SHA-256 digest: //p' <<< "$certs" | sed -n 1p)
+          echo "Signing certificate SHA-256: $cert"
+          if [ -n "$EXPECTED_CERT_SHA256" ] && [ "$cert" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::APK signed with an unexpected key ($cert)"; exit 1
+          fi
+          {
+            echo "version_name=$name"
+            echo "sha256=$(sha256sum "$apk" | cut -d' ' -f1)"
+            echo "size=$(stat -c%s "$apk")"
+            echo "min_sdk=$(sed -n "s/^minSdkVersion:'\([0-9]*\)'.*/\1/p" <<< "$all")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES_INPUT: ${{ inputs.notes }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          notes="$NOTES_INPUT"
+          if [ -z "$(printf '%s' "$notes" | tr -d '[:space:]')" ]; then
+            message=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.commit.message')
+            # Merge commits: use the pull request title (first line that isn't "Merge pull request").
+            notes=$(grep -v -e '^Merge pull request' -e '^[[:space:]]*$' <<< "$message" | sed -n 1p || true)
+          fi
+          printf '%s\n' "$notes" > dist/notes.txt
+          cat dist/notes.txt
+
+      - name: Write latest.json
+        id: manifest
+        env:
+          NUMBER: ${{ steps.build.outputs.number }}
+          VERSION_NAME: ${{ steps.apk.outputs.version_name }}
+          SHA256: ${{ steps.apk.outputs.sha256 }}
+          SIZE: ${{ steps.apk.outputs.size }}
+          MIN_SDK: ${{ steps.apk.outputs.min_sdk }}
+        run: |
+          tag="v$VERSION_NAME-build.$NUMBER"
+          apk_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/nudge-$NUMBER.apk"
+          jq -n \
+            --argjson versionCode "$NUMBER" \
+            --arg versionName "$VERSION_NAME" \
+            --arg apk "$apk_url" \
+            --arg sha256 "$SHA256" \
+            --argjson size "$SIZE" \
+            --argjson minSdk "${MIN_SDK:-29}" \
+            --rawfile notes dist/notes.txt \
+            '{versionCode: $versionCode, versionName: $versionName, apk: $apk, sha256: $sha256,
+              size: $size, minSdk: $minSdk, notes: {en: ($notes | rtrimstr("\n"))}}' > dist/latest.json
+          cat dist/latest.json
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.manifest.outputs.tag }}
+          NUMBER: ${{ steps.build.outputs.number }}
+          VERSION_NAME: ${{ steps.apk.outputs.version_name }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::Build $NUMBER is already published ($TAG). Merge something new into main first."
+            exit 1
+          fi
+          {
+            cat dist/notes.txt
+            echo
+            echo "---"
+            echo "Build $NUMBER from commit $SHA."
+            echo "Install: download \`nudge-$NUMBER.apk\` on the tablet and open it."
+            echo "Nudge checks this page by itself and offers the update in the app."
+          } > dist/body.md
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+            --target "$SHA" \
+            --title "Nudge $VERSION_NAME ($NUMBER)" \
+            --notes-file dist/body.md \
+            --latest \
+            "dist/nudge-$NUMBER.apk" dist/latest.json
+          echo "### Published Nudge $VERSION_NAME ($NUMBER)" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
