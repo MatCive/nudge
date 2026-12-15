@@ -41,6 +41,7 @@ fun HomeScreen(
     onStart: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    tutorSection: @Composable () -> Unit = {},
     footer: @Composable () -> Unit = {},
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -69,6 +70,8 @@ fun HomeScreen(
             Spacer(Modifier.height(40.dp))
             if (overlayAllowed) {
                 SessionControls(sessionState, onStart, onStop)
+                Spacer(Modifier.height(32.dp))
+                tutorSection()
             } else {
                 PermissionCard(onOpenOverlaySettings)
             }

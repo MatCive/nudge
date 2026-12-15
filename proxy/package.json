@@ -1,0 +1,23 @@
+{
+  "name": "nudge-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker between the Nudge app and the AI provider",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}

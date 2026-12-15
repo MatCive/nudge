@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light dark;
+  --text: #1b1b1f;
+  --muted: #6b6b75;
+  --tutor-bg: #eef0ff;
+  --student-bg: #3d5afe;
+  --student-text: #ffffff;
+  --error: #b3261e;
+  --code-bg: rgba(0, 0, 0, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e4e1e6;
+    --muted: #a3a1ab;
+    --tutor-bg: #26283a;
+    --student-bg: #3446c9;
+    --code-bg: rgba(255, 255, 255, 0.08);
+  }
+}
+html, body { margin: 0; padding: 0; background: transparent; color: var(--text); }
+body { font: 18px/1.55 system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+#messages { padding: 12px 14px 24px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 92%; border-radius: 18px; padding: 10px 14px; overflow-wrap: anywhere; }
+.msg.tutor { align-self: flex-start; background: var(--tutor-bg); border-bottom-left-radius: 6px; }
+.msg.student { align-self: flex-end; background: var(--student-bg); color: var(--student-text); border-bottom-right-radius: 6px; }
+.msg.student .text { white-space: pre-wrap; }
+.msg.error { border: 1px solid var(--error); }
+.note { color: var(--error); font-size: .9em; margin-top: 6px; }
+.thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.thumbs img { max-height: 120px; max-width: 100%; border-radius: 10px; display: block; }
+.empty { color: var(--muted); text-align: center; margin: 24px 12px; }
+.msg p { margin: .35em 0; }
+.msg ol, .msg ul { margin: .35em 0; padding-left: 1.4em; }
+.msg h1, .msg h2, .msg h3, .msg h4 { font-size: 1.05em; margin: .6em 0 .3em; }
+.msg code { background: var(--code-bg); border-radius: 4px; padding: 0 .25em; }
+.msg pre { background: var(--code-bg); border-radius: 8px; padding: 8px; overflow-x: auto; }
+.msg pre code { background: none; padding: 0; }
+.msg table { border-collapse: collapse; margin: .4em 0; display: block; overflow-x: auto; }
+.msg td, .msg th { border: 1px solid var(--muted); padding: 2px 8px; }
+.msg blockquote { margin: .4em 0; padding-left: .8em; border-left: 3px solid var(--muted); }
+.katex { font-size: 1.08em; }
+.katex-display { margin: .5em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.typing span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite both; }
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }

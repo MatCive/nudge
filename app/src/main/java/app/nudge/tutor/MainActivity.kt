@@ -1,6 +1,7 @@
 package app.nudge.tutor
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -20,20 +21,35 @@ import app.nudge.tutor.overlay.StudySession
 import app.nudge.tutor.ui.HomeScreen
 import app.nudge.tutor.ui.UpdateSection
 import app.nudge.tutor.ui.theme.NudgeTheme
+import app.nudge.tutor.tutor.ChatActivity
+import app.nudge.tutor.tutor.ConnectActivity
+import app.nudge.tutor.tutor.ProxyStatus
+import app.nudge.tutor.tutor.TutorApi
+import app.nudge.tutor.tutor.TutorConfig
+import app.nudge.tutor.tutor.TutorError
+import app.nudge.tutor.tutor.TutorException
+import app.nudge.tutor.ui.TutorCard
 import app.nudge.tutor.update.Updater
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     /** Re-checked every time the user comes back, e.g. from the system settings page. */
     private var overlayAllowed by mutableStateOf(false)
 
+    /** Device name and this month's spend, read from the proxy on every resume. */
+    private var tutorStatus by mutableStateOf<ProxyStatus?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         overlayAllowed = OverlayPermission.isGranted(this)
+        TutorConfig.load(this)
         setContent {
             val sessionState by StudySession.state.collectAsState()
             val updateState by Updater.state.collectAsState()
+            val tutorConnection by TutorConfig.connection.collectAsState()
             // The study-session notification (with its Stop button) needs this on Android 13+.
             // The session starts whatever the answer: without it the notification is just not shown.
             val notificationPermission = rememberLauncherForActivityResult(
@@ -54,6 +70,14 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     onStop = { StudySession.stop(this) },
+                    tutorSection = {
+                        TutorCard(
+                            connection = tutorConnection,
+                            status = tutorStatus,
+                            onOpenChat = { ChatActivity.open(this) },
+                            onConnect = { startActivity(Intent(this, ConnectActivity::class.java)) },
+                        )
+                    },
                     footer = {
                         if (Updater.enabled) {
                             UpdateSection(
@@ -77,6 +101,23 @@ class MainActivity : ComponentActivity() {
             StudySession.stop(this)
         }
         Updater.onAppResumed(this)
+        refreshTutorStatus()
+    }
+
+    private fun refreshTutorStatus() {
+        val connection = TutorConfig.load(this) ?: run {
+            tutorStatus = null
+            return
+        }
+        lifecycleScope.launch {
+            TutorApi.status(connection)
+                .onSuccess { tutorStatus = it }
+                .onFailure { e ->
+                    tutorStatus = null
+                    // Disconnected on the admin page: forget the token.
+                    if (e is TutorException && e.error == TutorError.UNAUTHORIZED) TutorConfig.clear(this@MainActivity)
+                }
+        }
     }
 
     private fun needsNotificationPermission(): Boolean =

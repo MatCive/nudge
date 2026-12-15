@@ -9,7 +9,8 @@ High-level view of Nudge. This document grows phase by phase.
 │  Nudge app (Kotlin, Jetpack Compose)                            │
 │   ├─ Floating bubble over other apps            (phase 1)       │
 │   ├─ Screen capture and crop                    (phase 2)       │
-│   ├─ Chat + voice (speech-to-text, text-to-speech)              │
+│   ├─ Chat with the tutor, Markdown + formulas   (phase 3)       │
+│   ├─ Voice (speech-to-text, text-to-speech)                     │
 │   ├─ Parent setup protected by PIN (age, school, rules)         │
 │   └─ Local history                                              │
 └───────────────────────────────┬─────────────────────────────────┘
@@ -62,6 +63,26 @@ Flow: *Start studying* → consent dialog (once) → tap the button → button t
 latest frame copied → black? message : preview → crop → final image. `OverlayService` adds the
 `mediaProjection` foreground type only while a capture session exists. If the student refused
 or sharing stopped, the next tap asks again.
+
+## Chat tutor (phase 3)
+
+```
+bubble tap → capture → preview → "Ask the tutor"
+   → ChatActivity (ChatStore) ──POST /v1/tutor (JSON: turns, base64 JPEGs)──▶ proxy
+                               ◀── Server-Sent Events: meta, delta…, done | error ──
+```
+
+| Class | Role |
+| --- | --- |
+| `tutor/ChatStore` | The conversation in memory (messages, attached images, streaming state). Sends questions and appends streamed text. |
+| `tutor/ConversationRules` | Pure rules for what is sent: skips failed answers, merges consecutive student messages, keeps only the newest 8 images. Unit-tested. |
+| `tutor/TutorApi` | HTTP to the proxy: pairing, status, streaming (`HttpURLConnection` + `SseParser`). Cancelling closes the connection, which stops generation on the proxy. |
+| `tutor/TutorConfig` | Proxy address and device token in private preferences. Only https addresses. |
+| `tutor/ChatActivity` + `ui/ChatScreen` | The chat, in its own task over the app being studied. The conversation is drawn in a WebView (`assets/chat/`) with markdown-it and KaTeX for formulas; streaming updates only the last message. |
+| `tutor/ConnectActivity` + `ui/ConnectScreen` | Connects the device with a one-time code. Also opened by `nudge://pair?server=…&code=…` from the admin page; the link only fills in the form. |
+
+The proxy (`proxy/`, see its README) holds the API key, the tutor prompt, the model choice
+and the limits, and records token usage per device without storing content.
 
 ## Conventions
 
