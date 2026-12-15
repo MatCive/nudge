@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
-import app.nudge.tutor.language.NudgeActivity
+import androidx.activity.ComponentActivity
 import java.util.Locale
 
 /**
@@ -62,7 +62,7 @@ object AppLanguage {
 }
 
 /** Base of all Nudge screens: applies the app language on Android versions before 13. */
-open class NudgeActivity : NudgeActivity() {
+open class NudgeActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
