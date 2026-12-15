@@ -132,6 +132,13 @@ Files stay in the app's cache (`cache/camera`, `cache/import`) and are overwritt
 
 Online backup is not built; options are compared in [BACKUP_OPTIONS.md](BACKUP_OPTIONS.md).
 
+## Providers (phase 8)
+
+The proxy has two adapters behind `TutorProvider`: `providers/claude.ts` (Anthropic SDK) and
+`providers/openaiCompat.ts` (OpenAI chat-completions format over `fetch`: Gemini, OpenAI,
+Ollama/LM Studio at home through a Cloudflare Tunnel). The admin page chooses one; the app is
+unchanged. Setup and the two local-model spikes: [LOCAL_MODELS.md](LOCAL_MODELS.md).
+
 ## Conventions
 
 - All code, comments, identifiers, commits and issues are in **English**.

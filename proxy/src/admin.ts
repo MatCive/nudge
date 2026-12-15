@@ -16,6 +16,7 @@ import { normaliseSettings } from "./settings";
 export interface AdminEnv {
   DB: D1Database;
   ADMIN_PASSWORD?: string;
+  COMPAT_BASE_URL?: string;
 }
 
 const PAIRING_MINUTES = 15;
@@ -57,7 +58,9 @@ export async function handleAdminApi(request: Request, env: AdminEnv, path: stri
       monthReport(env.DB, month),
       monthReport(env.DB, previousMonth(month)),
     ]);
-    return json(200, { settings, models: SELECTABLE_MODELS, devices, current, previous });
+    // Only whether the second provider is set up, never its address or keys.
+    const compatConfigured = !!env.COMPAT_BASE_URL;
+    return json(200, { settings, models: SELECTABLE_MODELS, compatConfigured, devices, current, previous });
   }
 
   if (request.method === "POST" && path === "/admin/api/pairing") {

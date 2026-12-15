@@ -5,6 +5,8 @@ import { checkLimits } from "./limits";
 import { costUsd } from "./pricing";
 import { buildSystemPrompt } from "./prompt";
 import { providerFor, type ProviderEnv } from "./providers";
+import { HttpError } from "./providers/openaiCompat";
+import { activeModel } from "./settings";
 import type { Usage } from "./types";
 import { parseTutorRequest, ValidationError } from "./validate";
 
@@ -19,10 +21,11 @@ export interface TutorEnv extends ProviderEnv {
 
 /** Maps a provider failure to a stable code the app can translate. */
 export function errorCode(error: unknown): string {
-  if (error instanceof Anthropic.APIError) {
-    if (error.status === 401 || error.status === 403) return "provider_auth";
-    if (error.status === 429 || error.status === 529) return "provider_busy";
-    if (error.status === 400) return "provider_rejected";
+  const status = error instanceof Anthropic.APIError ? error.status : error instanceof HttpError ? error.status : undefined;
+  if (status !== undefined) {
+    if (status === 401 || status === 403) return "provider_auth";
+    if (status === 429 || status === 503 || status === 529) return "provider_busy";
+    if (status === 400) return "provider_rejected";
     return "provider_error";
   }
   return "provider_error";
@@ -53,8 +56,20 @@ export async function handleTutor(request: Request, env: TutorEnv, ctx: Executio
   const decision = checkLimits(settings, snapshot);
   if (!decision.ok) return errorResponse(decision.status, decision.code, "Limit reached");
 
-  const provider = providerFor(settings.model, env);
-  const usageId = await startUsage(env.DB, device.id, settings.model, now);
+  const model = activeModel(settings);
+  let provider;
+  try {
+    if (settings.provider === "compat" && !model) throw new Error("No model set for the second provider");
+    provider = providerFor(settings.provider, env);
+  } catch {
+    return errorResponse(503, "provider_auth", "The tutor provider is not configured");
+  }
+  // The second provider is priced from the settings, Claude from the table.
+  const price =
+    settings.provider === "compat"
+      ? { input: settings.compatInputUsd, output: settings.compatOutputUsd, cacheRead: settings.compatInputUsd, cacheWrite: 0 }
+      : undefined;
+  const usageId = await startUsage(env.DB, device.id, model, now);
   const toEur = (usd: number) => Math.round(usd * settings.eurPerUsd * 10_000) / 10_000;
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
@@ -65,12 +80,12 @@ export async function handleTutor(request: Request, env: TutorEnv, ctx: Executio
     writer.write(sseEvent(event, data)).catch(() => abort.abort());
 
   const work = (async () => {
-    let usage: Usage = { model: settings.model, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
+    let usage: Usage = { model, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
     try {
-      await send("meta", { model: settings.model });
+      await send("meta", { model });
       const result = await provider.stream(
         {
-          model: settings.model,
+          model,
           system: buildSystemPrompt(tutorRequest.profile, tutorRequest.locale),
           messages: tutorRequest.messages,
           effort: settings.effort,
@@ -80,7 +95,7 @@ export async function handleTutor(request: Request, env: TutorEnv, ctx: Executio
         abort.signal,
       );
       usage = result.usage;
-      const cost = costUsd(usage.model, usage);
+      const cost = costUsd(usage.model, usage, price);
       await finishUsage(env.DB, usageId, usage, cost, result.stopReason === "end" ? "ok" : result.stopReason);
       await send("done", {
         stopReason: result.stopReason,
