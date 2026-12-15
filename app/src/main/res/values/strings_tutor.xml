@@ -15,7 +15,7 @@
     <string name="chat_hint">Ask your question…</string>
     <string name="chat_hint_with_image">What don\'t you understand in this exercise?</string>
     <string name="chat_attached_image">Attached image</string>
-    <string name="chat_empty">Show me an exercise with the floating button, or just write your question. I\'ll help you get there step by step.</string>
+    <string name="chat_empty">Show me an exercise with the floating button, or just write your question. I\'ll help you get there step by step. I\'m an artificial intelligence, not a person: I can make mistakes, so always check.</string>
     <string name="chat_not_connected">The tutor is not connected yet. A parent needs to connect this tablet once.</string>
     <string name="chat_error_not_connected">The tutor is not connected.</string>
     <string name="chat_error_unauthorized">This tablet has been disconnected from the tutor. Ask a parent to connect it again.</string>

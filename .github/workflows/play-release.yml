@@ -1,0 +1,81 @@
+name: Play Store build
+
+# Builds the Play Store version of Nudge, signed with the private release key.
+# How to run it: Actions -> Play Store build -> Run workflow (see docs/PLAY_STORE.md).
+# Output: an .aab to upload to Google Play Console (internal / closed testing) and an .apk.
+#
+# Secrets (Settings -> Secrets and variables -> Actions):
+#   NUDGE_RELEASE_KEYSTORE_BASE64   the upload keystore (.jks), base64
+#   NUDGE_RELEASE_STORE_PASSWORD    keystore password
+#   NUDGE_RELEASE_KEY_ALIAS         key alias
+#   NUDGE_RELEASE_KEY_PASSWORD      key password
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Signed release bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KEYSTORE_BASE64: ${{ secrets.NUDGE_RELEASE_KEYSTORE_BASE64 }}
+      NUDGE_RELEASE_STORE_PASSWORD: ${{ secrets.NUDGE_RELEASE_STORE_PASSWORD }}
+      NUDGE_RELEASE_KEY_ALIAS: ${{ secrets.NUDGE_RELEASE_KEY_ALIAS }}
+      NUDGE_RELEASE_KEY_PASSWORD: ${{ secrets.NUDGE_RELEASE_KEY_PASSWORD }}
+    steps:
+      - name: Check secrets
+        run: |
+          for name in KEYSTORE_BASE64 NUDGE_RELEASE_STORE_PASSWORD NUDGE_RELEASE_KEY_ALIAS NUDGE_RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing release key secret ($name). See docs/PLAY_STORE.md."; exit 1
+            fi
+          done
+
+      - name: Version code
+        # Play versions start at 100000 so they are always above the test builds.
+        run: echo "NUDGE_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Unpack the release key
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "NUDGE_RELEASE_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: ./gradlew --stacktrace testReleaseUnitTest
+
+      - name: Build signed bundle and APK
+        run: ./gradlew --stacktrace bundleRelease assembleRelease
+
+      - name: Collect
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/bundle/release/app-release.aab "dist/nudge-play-$NUDGE_VERSION_CODE.aab"
+          cp app/build/outputs/apk/release/app-release.apk "dist/nudge-play-$NUDGE_VERSION_CODE.apk"
+          rm -f "$RUNNER_TEMP/release.jks"
+          {
+            echo "### Play Store build $NUDGE_VERSION_CODE"
+            echo "Upload the .aab from the artifacts to Play Console (Testing → Internal or Closed testing)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: nudge-play-${{ env.NUDGE_VERSION_CODE }}
+          path: dist/*
+          retention-days: 30

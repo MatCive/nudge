@@ -15,7 +15,7 @@
     <string name="chat_hint">Scrivi la tua domanda…</string>
     <string name="chat_hint_with_image">Cosa non ti è chiaro in questo esercizio?</string>
     <string name="chat_attached_image">Immagine allegata</string>
-    <string name="chat_empty">Mostrami un esercizio con il pulsante che galleggia sullo schermo, oppure scrivi la tua domanda. Ti aiuto ad arrivarci un passo alla volta.</string>
+    <string name="chat_empty">Mostrami un esercizio con il pulsante che galleggia sullo schermo, oppure scrivi la tua domanda. Ti aiuto ad arrivarci un passo alla volta. Sono un\'intelligenza artificiale, non una persona: posso sbagliare, quindi controlla sempre.</string>
     <string name="chat_not_connected">Il tutor non è ancora collegato. Un genitore deve collegare questo tablet una volta.</string>
     <string name="chat_error_not_connected">Il tutor non è collegato.</string>
     <string name="chat_error_unauthorized">Questo tablet è stato scollegato dal tutor. Chiedi a un genitore di collegarlo di nuovo.</string>

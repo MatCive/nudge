@@ -45,7 +45,8 @@ is still safe (it only installs what is published on this repository's Releases 
 which only the owner and the workflow can write), but a fake APK installed **by hand**
 could replace Nudge. Fine for a family prototype; before giving Nudge to other people
 (phase 9) it switches to a private release key kept only in GitHub secrets. That switch
-needs **one** manual uninstall and reinstall.
+needs **one** manual uninstall and reinstall. The signed Play Store build is ready: see
+[PLAY_STORE.md](PLAY_STORE.md).
 
 ## Publishing a release
 
