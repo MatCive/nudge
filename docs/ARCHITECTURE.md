@@ -121,6 +121,17 @@ of a PDF (file picker). All three end in the same crop preview as a screen captu
 
 Files stay in the app's cache (`cache/camera`, `cache/import`) and are overwritten by the next one.
 
+## History (phase 7)
+
+| Class | Role |
+| --- | --- |
+| `history/HistoryStore` | Saves each conversation after every question and answer in `files/history/<id>/` (text and thumbnails in `session.bin`, pictures as sent in `img-….bin`) plus an index. One background thread, atomic writes. Deletes conversations older than the parent's retention. |
+| `history/AesGcm` + `HistoryKey` | AES-256-GCM; the key is created in the Android Keystore and never leaves it. App backups are off. |
+| `history/HistoryCodec` | Pure, unit-tested: JSON format, titles, search without accents, retention, text export. |
+| `history/HistoryActivity` + `ui/HistoryScreen` | Student: list, tap to reopen in the chat and keep asking. Parent (PIN): search, read, share as text, delete one or all. |
+
+Online backup is not built; options are compared in [BACKUP_OPTIONS.md](BACKUP_OPTIONS.md).
+
 ## Conventions
 
 - All code, comments, identifiers, commits and issues are in **English**.

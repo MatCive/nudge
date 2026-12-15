@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_button">History</string>
+    <string name="history_title">Your conversations</string>
+    <string name="history_hint">Open one to read it again or to keep asking.</string>
+    <string name="history_parent_title">Conversation history</string>
+    <string name="history_parent_hint">Conversations are saved only on this tablet, encrypted. Search, read, share or delete them.</string>
+    <string name="history_search">Search words in the conversations</string>
+    <string name="history_empty">No saved conversations yet.</string>
+    <string name="history_no_results">Nothing found.</string>
+    <string name="history_picture_question">Question with a picture</string>
+    <string name="history_counts">%1$d questions, %2$d pictures</string>
+    <string name="history_open_failed">This conversation can\'t be opened.</string>
+    <string name="history_back">◀ Back</string>
+    <string name="history_export">Share</string>
+    <string name="history_export_subject">Nudge conversation</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_delete_title">Delete this conversation?</string>
+    <string name="history_delete_message">It will be removed from the tablet. This cannot be undone.</string>
+    <string name="history_delete_all">Delete all conversations</string>
+    <string name="history_delete_all_title">Delete all conversations?</string>
+    <string name="history_delete_all_message">The whole history will be removed from the tablet. This cannot be undone.</string>
+    <string name="history_student">Student</string>
+    <string name="history_tutor">Tutor</string>
+    <string name="history_picture">Picture</string>
+    <string name="parent_history_enabled">Save conversations on this tablet</string>
+    <string name="parent_history_keep">Keep conversations for</string>
+    <string name="parent_history_days">%1$d days</string>
+    <string name="parent_history_forever">Until deleted</string>
+    <string name="parent_history_hint">The student can reopen saved conversations; only you can search and delete them. Turning this off doesn\'t delete what is already saved.</string>
+    <string name="parent_history_open">Open history</string>
+</resources>

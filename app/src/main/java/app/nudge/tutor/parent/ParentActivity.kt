@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.nudge.tutor.history.HistoryActivity
 import app.nudge.tutor.profile.ProfileStore
 import app.nudge.tutor.tutor.ConnectActivity
 import app.nudge.tutor.tutor.TutorConfig
@@ -36,6 +37,7 @@ class ParentActivity : ComponentActivity() {
                         onConsentChange = { ProfileStore.setConsent(this, it) },
                         onConnection = { startActivity(Intent(this, ConnectActivity::class.java)) },
                         onChangePin = { pin -> ParentPin.set(this, pin) },
+                        onOpenHistory = { HistoryActivity.open(this, parent = true) },
                         onClose = { finish() },
                     )
                 }

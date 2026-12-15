@@ -82,6 +82,7 @@ fun ChatScreen(
     onConnect: () -> Unit,
     onClose: () -> Unit,
     onAttach: (AttachSource) -> Unit,
+    onHistory: () -> Unit,
 ) {
     var input by rememberSaveable { mutableStateOf("") }
     var confirmNew by remember { mutableStateOf(false) }
@@ -102,6 +103,7 @@ fun ChatScreen(
                         Text(stringResource(if (voice.conversation == ConversationState.OFF) R.string.voice_conversation_start else R.string.voice_conversation_stop))
                     }
                 }
+                TextButton(onClick = onHistory) { Text(stringResource(R.string.history_button)) }
                 TextButton(onClick = { if (messages.isEmpty()) onNewConversation() else confirmNew = true }, enabled = messages.isNotEmpty()) {
                     Text(stringResource(R.string.chat_new))
                 }
@@ -362,7 +364,7 @@ private fun conversationJson(messages: List<ChatMessage>, largerText: Boolean, s
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun ConversationView(
+internal fun ConversationView(
     messages: List<ChatMessage>,
     largerText: Boolean,
     speakingId: Long?,

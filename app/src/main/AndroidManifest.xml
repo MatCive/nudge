@@ -81,6 +81,11 @@
             android:launchMode="singleTask"
             android:taskAffinity="app.nudge.tutor.capture" />
 
+        <!-- Saved conversations: student (continue) and parent (search, export, delete). -->
+        <activity
+            android:name=".history.HistoryActivity"
+            android:exported="false" />
+
         <!-- Choose a PDF page to show the tutor (phase 6). -->
         <activity
             android:name=".importing.PdfPageActivity"

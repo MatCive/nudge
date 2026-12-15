@@ -23,6 +23,8 @@ class StudentProfileTest {
         speechRate = 1.2f,
         notes = "Va incoraggiata",
         dailyQuestionLimit = 40,
+        historyEnabled = false,
+        historyDays = 30,
     )
 
     @Test
