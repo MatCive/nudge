@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import app.nudge.tutor.language.NudgeActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -33,7 +33,7 @@ import app.nudge.tutor.update.Updater
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : NudgeActivity() {
 
     /** Re-checked every time the user comes back, e.g. from the system settings page. */
     private var overlayAllowed by mutableStateOf(false)

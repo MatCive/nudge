@@ -1,7 +1,7 @@
 package app.nudge.tutor.capture
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import app.nudge.tutor.language.NudgeActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
  * exercise), keep the whole screen, or retake; then sees exactly what the tutor will receive.
  * All state lives in [CaptureStore], so a rotation keeps the selection.
  */
-class CapturePreviewActivity : ComponentActivity() {
+class CapturePreviewActivity : NudgeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

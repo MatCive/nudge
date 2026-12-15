@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import app.nudge.tutor.language.NudgeActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
  * Saved conversations. The student opens one to read it again and keep asking; the parent
  * (behind the PIN) can search, read, export and delete them.
  */
-class HistoryActivity : ComponentActivity() {
+class HistoryActivity : NudgeActivity() {
     private var query by mutableStateOf("")
     private var results by mutableStateOf<List<SessionSummary>?>(null)
     private var viewing by mutableStateOf<Viewing?>(null)
