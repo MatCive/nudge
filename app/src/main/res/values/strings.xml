@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Nudge</string>
-    <string name="welcome_title">Hi, I\'m Nudge!</string>
+    <string name="app_name" translatable="false">Ipazia</string>
+    <string name="welcome_title">Hi, I\'m Ipazia!</string>
     <string name="welcome_subtitle">Your study buddy. I\'ll help you understand your exercises, one step at a time.</string>
     <string name="version_label">Version %1$s</string>
 
     <!-- Onboarding: "Display over other apps" permission -->
     <string name="permission_title">One permission first</string>
-    <string name="permission_body">While you study in other apps (browser, PDF reader, school apps), Nudge shows a small round button on top of them. To do that, Android needs you to allow \"Display over other apps\".</string>
-    <string name="permission_steps">Tap the button below, find Nudge in the list and turn the switch on. Then come back here with the Back button.</string>
+    <string name="permission_body">While you study in other apps (browser, PDF reader, school apps), Ipazia shows a small round button on top of them. To do that, Android needs you to allow \"Display over other apps\".</string>
+    <string name="permission_steps">Tap the button below, find Ipazia in the list and turn the switch on. Then come back here with the Back button.</string>
     <string name="permission_button">Open settings</string>
 
     <!-- Study session -->
     <string name="session_start">Start studying</string>
     <string name="session_stop">Stop studying</string>
     <string name="session_show">Show the button</string>
-    <string name="session_hint_stopped">When you start, Nudge\'s button floats over your other apps. Android will ask you to share your screen: Nudge only looks at it when you tap the button.</string>
-    <string name="session_hint_visible">Nudge\'s button is on screen. Drag it where you like; tap it to show Nudge your exercise.</string>
+    <string name="session_hint_stopped">When you start, Ipazia\'s button floats over your other apps. Android will ask you to share your screen: Ipazia only looks at it when you tap the button.</string>
+    <string name="session_hint_visible">Ipazia\'s button is on screen. Drag it where you like; tap it to show Ipazia your exercise.</string>
     <string name="session_hint_hidden">The button is hidden. Show it again or stop the study session.</string>
 
     <!-- Floating button and its panel -->
-    <string name="bubble_description">Nudge: ask for help</string>
+    <string name="bubble_description">Ipazia: ask for help</string>
     <string name="panel_close">Close</string>
-    <string name="panel_hide_title">Hide Nudge?</string>
-    <string name="panel_hide_message">The button disappears until your next study session. You can bring it back from the notification or from the Nudge app.</string>
+    <string name="panel_hide_title">Hide Ipazia?</string>
+    <string name="panel_hide_message">The button disappears until your next study session. You can bring it back from the notification or from the Ipazia app.</string>
     <string name="panel_hide_confirm">Hide</string>
     <string name="panel_cancel">Cancel</string>
 
     <!-- Notification -->
     <string name="notification_channel_name">Study session</string>
-    <string name="notification_channel_description">Shown while Nudge\'s floating button is active.</string>
+    <string name="notification_channel_description">Shown while Ipazia\'s floating button is active.</string>
     <string name="notification_title">Study session active</string>
-    <string name="notification_text">Tap Nudge\'s button when you need help.</string>
-    <string name="notification_text_hidden">Nudge\'s button is hidden.</string>
+    <string name="notification_text">Tap Ipazia\'s button when you need help.</string>
+    <string name="notification_text_hidden">Ipazia\'s button is hidden.</string>
     <string name="notification_action_show">Show button</string>
     <string name="notification_action_stop">Stop</string>
 

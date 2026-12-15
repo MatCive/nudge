@@ -6,7 +6,7 @@
     <string name="voice_no_speech">I didn\'t hear anything. Tap Speak to try again.</string>
     <string name="voice_unavailable">Voice input is not available on this tablet (check the speech recognition app in Settings).</string>
     <string name="voice_failed">Voice input stopped. Try again.</string>
-    <string name="voice_permission_denied">Nudge needs the microphone to listen. Allow it in Settings → Apps → Nudge → Permissions.</string>
+    <string name="voice_permission_denied">Ipazia needs the microphone to listen. Allow it in Settings → Apps → Ipazia → Permissions.</string>
     <string name="voice_conversation_start">Talk mode</string>
     <string name="voice_conversation_stop">Stop talking</string>
     <string name="voice_state_listening">Listening… speak now</string>

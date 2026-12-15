@@ -157,13 +157,13 @@ jobs:
             echo "---"
             echo "Build $NUMBER from commit $SHA."
             echo "Install: download \`nudge-$NUMBER.apk\` on the tablet and open it."
-            echo "Nudge checks this page by itself and offers the update in the app."
+            echo "Ipazia checks this page by itself and offers the update in the app."
           } > dist/body.md
           gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
             --target "$SHA" \
-            --title "Nudge $VERSION_NAME ($NUMBER)" \
+            --title "Ipazia $VERSION_NAME ($NUMBER)" \
             --notes-file dist/body.md \
             --latest \
             "dist/nudge-$NUMBER.apk" dist/latest.json
-          echo "### Published Nudge $VERSION_NAME ($NUMBER)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Published Ipazia $VERSION_NAME ($NUMBER)" >> "$GITHUB_STEP_SUMMARY"
           echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"

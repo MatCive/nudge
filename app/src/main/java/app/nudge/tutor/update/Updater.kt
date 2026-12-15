@@ -43,7 +43,7 @@ sealed interface UpdateState {
     data class Available(val release: Release) : UpdateState
     data class Downloading(val release: Release, val percent: Int) : UpdateState
 
-    /** Android needs "Install unknown apps" turned on for Nudge before it can install the update. */
+    /** Android needs "Install unknown apps" turned on for Ipazia before it can install the update. */
     data class NeedsPermission(val release: Release) : UpdateState
 
     /** The APK is verified and handed to Android; the system asks the user to confirm. */
@@ -144,7 +144,7 @@ object Updater {
         }
     }
 
-    /** Opens the "Install unknown apps" page for Nudge. */
+    /** Opens the "Install unknown apps" page for Ipazia. */
     fun openInstallPermissionSettings(context: Context) {
         val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
         try {
@@ -173,7 +173,7 @@ object Updater {
             connectTimeout = 15_000
             readTimeout = timeoutMs
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Nudge/${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            setRequestProperty("User-Agent", "Ipazia/${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             setRequestProperty("Cache-Control", "no-cache")
         }
     }
@@ -276,7 +276,7 @@ object Updater {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
-            // Once Nudge itself installed a previous update, Android may skip the prompt.
+            // Once Ipazia itself installed a previous update, Android may skip the prompt.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             }
@@ -315,7 +315,7 @@ object Updater {
                 }
             }
 
-            // On success Android usually closes Nudge before this arrives.
+            // On success Android usually closes Ipazia before this arrives.
             PackageInstaller.STATUS_SUCCESS -> mutableState.value = UpdateState.Idle
 
             // The user tapped Cancel: keep offering the update.

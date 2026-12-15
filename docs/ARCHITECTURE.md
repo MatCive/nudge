@@ -1,12 +1,12 @@
 # Architecture
 
-High-level view of Nudge. This document grows phase by phase.
+High-level view of Ipazia. This document grows phase by phase.
 
 ## Pieces
 
 ```
 ┌──────────────────────── Android device ────────────────────────┐
-│  Nudge app (Kotlin, Jetpack Compose)                            │
+│  Ipazia app (Kotlin, Jetpack Compose)                           │
 │   ├─ Floating bubble over other apps            (phase 1)       │
 │   ├─ Screen capture and crop                    (phase 2)       │
 │   ├─ Chat with the tutor, Markdown + formulas   (phase 3)       │

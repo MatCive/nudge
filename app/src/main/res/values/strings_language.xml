@@ -2,5 +2,5 @@
 <resources>
     <string name="app_language_title">App language</string>
     <string name="app_language_system">Same as the tablet</string>
-    <string name="app_language_hint">Language of Nudge\'s screens, even if the tablet uses another one. The tutor\'s language is chosen in the student section.</string>
+    <string name="app_language_hint">Language of Ipazia\'s screens, even if the tablet uses another one. The tutor\'s language is chosen in the student section.</string>
 </resources>

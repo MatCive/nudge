@@ -32,7 +32,7 @@
     <!-- Collegamento al tutor -->
     <string name="connect_open">Collega al tutor</string>
     <string name="connect_title">Collega al tutor</string>
-    <string name="connect_body">Lo fa un genitore, una volta per tablet. Nella pagina di amministrazione di Nudge crea un codice in \"Collega un tablet\", poi inserisci qui l\'indirizzo e il codice.</string>
+    <string name="connect_body">Lo fa un genitore, una volta per tablet. Nella pagina di amministrazione di Ipazia crea un codice in \"Collega un tablet\", poi inserisci qui l\'indirizzo e il codice.</string>
     <string name="connect_from_link">La pagina di amministrazione ha compilato questi campi. Controlla l\'indirizzo, poi tocca Collega.</string>
     <string name="connect_again_hint">Per collegare di nuovo (per esempio a un altro server), inserisci un nuovo codice.</string>
     <string name="connect_server">Indirizzo del tutor</string>

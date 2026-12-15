@@ -6,7 +6,7 @@
     <string name="voice_no_speech">Non ho sentito niente. Tocca Parla per riprovare.</string>
     <string name="voice_unavailable">La dettatura non è disponibile su questo tablet (controlla l\'app di riconoscimento vocale nelle Impostazioni).</string>
     <string name="voice_failed">La dettatura si è interrotta. Riprova.</string>
-    <string name="voice_permission_denied">Nudge ha bisogno del microfono per ascoltarti. Consentilo in Impostazioni → App → Nudge → Autorizzazioni.</string>
+    <string name="voice_permission_denied">Ipazia ha bisogno del microfono per ascoltarti. Consentilo in Impostazioni → App → Ipazia → Autorizzazioni.</string>
     <string name="voice_conversation_start">Conversazione</string>
     <string name="voice_conversation_stop">Ferma conversazione</string>
     <string name="voice_state_listening">Ti ascolto… parla pure</string>

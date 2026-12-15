@@ -7,7 +7,7 @@ gone. This note compares two ways to keep a copy online. Nothing is built yet: M
 ## Option A: the parent's Google Drive (hidden app folder)
 
 The app signs in with the parent's Google account and writes an encrypted copy into Drive's
-*app data folder* (`drive.appdata` scope): a hidden folder only Nudge can read, which counts
+*app data folder* (`drive.appdata` scope): a hidden folder only Ipazia can read, which counts
 against the parent's Drive space.
 
 - **Privacy**: data stays in the family's Google account; we run no server that stores

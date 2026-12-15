@@ -1,12 +1,12 @@
-# Informativa privacy di Nudge (BOZZA)
+# Informativa privacy di Ipazia (BOZZA)
 
 > **Bozza preparata dallo sviluppatore, da far rivedere a un professionista prima dell'uso.**
 > Le parti tra [parentesi quadre] vanno completate.
 
 **Titolare del trattamento:** [nome e cognome / società], [indirizzo], [email di contatto].
 
-## 1. Cos'è Nudge
-Nudge è un'app per tablet e telefoni Android che aiuta studentesse e studenti dai 14 anni in
+## 1. Cos'è Ipazia
+Ipazia è un'app per tablet e telefoni Android che aiuta studentesse e studenti dai 14 anni in
 su a capire gli esercizi, con un tutor basato su intelligenza artificiale. **Il tutor è
 un'intelligenza artificiale, non una persona**, e può sbagliare. L'app viene configurata da un
 genitore, che protegge le impostazioni con un PIN e dà il consenso all'uso.
@@ -22,10 +22,10 @@ genitore, che protegge le impostazioni con un PIN e dà il consenso all'uso.
   dispositivo**, cifrate, per il periodo scelto dal genitore (30, 90, 365 giorni o fino a
   cancellazione).
 - **Dati tecnici del dispositivo collegato**: nome scelto dal genitore, data di collegamento,
-  numero di domande e costo stimato. **Il server di Nudge non conserva il contenuto delle
+  numero di domande e costo stimato. **Il server di Ipazia non conserva il contenuto delle
   conversazioni.**
 - **Voce**: la dettatura usa il servizio di riconoscimento vocale del dispositivo (quando
-  possibile senza connessione); Nudge non registra né conserva l'audio.
+  possibile senza connessione); Ipazia non registra né conserva l'audio.
 
 ## 3. Perché e su quale base
 Per fornire l'aiuto allo studio richiesto (consenso del genitore e, dai 14 anni, [dello
@@ -33,7 +33,7 @@ studente], art. 6.1.a e art. 8 GDPR, art. 2-quinquies Codice privacy) e per cont
 e prevenire abusi (legittimo interesse, solo dati tecnici).
 
 ## 4. A chi vengono comunicati
-- **Cloudflare, Inc.**, che ospita il server di Nudge (dati di servizio conservati nell'Unione
+- **Cloudflare, Inc.**, che ospita il server di Ipazia (dati di servizio conservati nell'Unione
   europea).
 - **Anthropic** (modello Claude), che elabora domande e immagini per generare la risposta. In
   base ai termini commerciali di Anthropic i dati non sono usati per addestrare i modelli.

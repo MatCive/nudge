@@ -1,4 +1,4 @@
-# Installing and testing Nudge
+# Installing and testing Ipazia
 
 A step-by-step guide for testers. No developer tools needed: just the tablet and a
 GitHub account with access to this repository.
@@ -67,26 +67,26 @@ Every time code is pushed, GitHub builds a new APK (the Android install file).
 5. Google Play Protect may warn that the app is unknown. Tap **More details (Altri
    dettagli)** → **Install anyway (Installa comunque)**. This is expected for test
    builds that don't come from the Play Store.
-6. Tap **Open (Apri)**, or find **Nudge** among the apps.
+6. Tap **Open (Apri)**, or find **Ipazia** among the apps.
 
 ## 4. Update to a newer build
 
 ### From inside the app (published releases)
 
 Builds published with the **Publish release** workflow (see [RELEASES.md](RELEASES.md))
-can be installed without leaving Nudge:
+can be installed without leaving Ipazia:
 
-1. Open Nudge. At the bottom, under the version, it says **Checking for updates…
-   (Cerco aggiornamenti…)** and then either **Nudge is up to date (Nudge è aggiornata)**
+1. Open Ipazia. At the bottom, under the version, it says **Checking for updates…
+   (Cerco aggiornamenti…)** and then either **Ipazia is up to date (Ipazia è aggiornata)**
    or a card **New version available (Nuova versione disponibile)**.
    You can check again at any time with **Check for updates (Cerca aggiornamenti)**.
 2. Tap **Download and install (Scarica e installa)**.
-3. **Only the first time:** Nudge asks to **Allow updates (Consenti gli aggiornamenti)**.
+3. **Only the first time:** Ipazia asks to **Allow updates (Consenti gli aggiornamenti)**.
    Tap it, turn on **Allow from this source (Consenti da questa fonte)** and go back with
    the Back button. The download starts by itself.
 4. Android asks **Do you want to update this app? (Vuoi aggiornare questa app?)**:
    tap **Update (Aggiorna)**.
-5. Nudge closes while it is updated. Open it again: the version at the bottom shows the
+5. Ipazia closes while it is updated. Open it again: the version at the bottom shows the
    new build number.
 
 ### By hand (any build, including pull requests)
@@ -100,7 +100,7 @@ You can check which build is installed at the bottom of the welcome screen:
 If Android says **"App not installed" (App non installata)** while updating:
 
 - You probably tried to install an **older** build over a newer one. Pick the newest run.
-- Otherwise uninstall Nudge (long-press the icon → **Uninstall (Disinstalla)**) and
+- Otherwise uninstall Ipazia (long-press the icon → **Uninstall (Disinstalla)**) and
   install again. This deletes the app's saved data.
 
 To free space, delete old `.zip` and `.apk` files from **Downloads** from time to time.
@@ -115,11 +115,11 @@ testing (or open a new one):
 3. The **build number** (welcome screen, or the run number on GitHub).
 4. A **screenshot** (press Power + Volume down together) or a **screen recording**
    (swipe down twice from the top → **Screen recorder (Registra schermo)**).
-5. If the app **closes by itself**, Android may show *"Nudge keeps stopping"
-   (Nudge continua ad arrestarsi)*. Note the time it happened.
+5. If the app **closes by itself**, Android may show *"Ipazia keeps stopping"
+   (Ipazia continua ad arrestarsi)*. Note the time it happened.
 
 Detailed crash logs need a computer with developer tools. If one is needed, the issue
-will explain how to get it; later versions of Nudge will also have a built-in
+will explain how to get it; later versions of Ipazia will also have a built-in
 "send report" option.
 
 ---
