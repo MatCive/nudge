@@ -8,6 +8,11 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.Image
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,6 +93,9 @@ fun ChatScreen(
     var confirmNew by remember { mutableStateOf(false) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            // Title and close on one line, the other actions on a scrollable line below: on phones with
+            // large text (e.g. Galaxy A55 with a big font size) a single row squeezed the title to one
+            // letter per line and pushed "Chiudi" off screen.
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -96,18 +104,28 @@ fun ChatScreen(
                     text = stringResource(R.string.chat_title),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 8.dp).weight(1f),
                 )
+                TextButton(onClick = onClose) { Text(stringResource(R.string.chat_close), maxLines = 1) }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (voice.available) {
                     TextButton(onClick = voice.onConversationToggle, enabled = connected && setupDone) {
-                        Text(stringResource(if (voice.conversation == ConversationState.OFF) R.string.voice_conversation_start else R.string.voice_conversation_stop))
+                        Text(
+                            stringResource(if (voice.conversation == ConversationState.OFF) R.string.voice_conversation_start else R.string.voice_conversation_stop),
+                            maxLines = 1,
+                        )
                     }
                 }
-                TextButton(onClick = onHistory) { Text(stringResource(R.string.history_button)) }
+                TextButton(onClick = onHistory) { Text(stringResource(R.string.history_button), maxLines = 1) }
                 TextButton(onClick = { if (messages.isEmpty()) onNewConversation() else confirmNew = true }, enabled = messages.isNotEmpty()) {
-                    Text(stringResource(R.string.chat_new))
+                    Text(stringResource(R.string.chat_new), maxLines = 1)
                 }
-                TextButton(onClick = onClose) { Text(stringResource(R.string.chat_close)) }
             }
             HorizontalDivider()
 
@@ -146,15 +164,13 @@ fun ChatScreen(
             if (voice.conversation != ConversationState.OFF) {
                 ConversationBanner(voice)
             } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            // The text field gets the whole width and the buttons go on the line below: in one row the
+            // buttons took all the space and the field shrank to a sliver where nothing could be typed.
+            Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text(placeholder) },
                     supportingText = if (dictationError != null) {
                         { Text(dictationError) }
@@ -163,30 +179,39 @@ fun ChatScreen(
                     },
                     maxLines = 5,
                 )
-                AttachButton(onAttach)
-                if (voice.available) {
-                    val listening = voice.dictation is DictationState.Listening
-                    OutlinedButton(
-                        onClick = { voice.onMic { heard -> input = listOf(input.trim(), heard).filter { it.isNotEmpty() }.joinToString(" ") } },
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    ) {
-                        Text(stringResource(if (listening) R.string.voice_mic_done else R.string.voice_mic))
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AttachButton(onAttach, Modifier.weight(1f))
+                    if (voice.available) {
+                        val listening = voice.dictation is DictationState.Listening
+                        OutlinedButton(
+                            onClick = { voice.onMic { heard -> input = listOf(input.trim(), heard).filter { it.isNotEmpty() }.joinToString(" ") } },
+                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                            contentPadding = CompactPadding,
+                        ) {
+                            ButtonLabel(stringResource(if (listening) R.string.voice_mic_done else R.string.voice_mic))
+                        }
                     }
-                }
-                if (busy) {
-                    OutlinedButton(onClick = onStop, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.chat_stop))
-                    }
-                } else {
-                    Button(
-                        onClick = {
-                            onSend(input)
-                            input = ""
-                        },
-                        enabled = connected && setupDone && (input.isNotBlank() || pendingImages.isNotEmpty()),
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    ) {
-                        Text(stringResource(R.string.chat_send))
+                    if (busy) {
+                        OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 56.dp), contentPadding = CompactPadding) {
+                            ButtonLabel(stringResource(R.string.chat_stop))
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                onSend(input)
+                                input = ""
+                            },
+                            enabled = connected && setupDone && (input.isNotBlank() || pendingImages.isNotEmpty()),
+                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                            contentPadding = CompactPadding,
+                        ) {
+                            ButtonLabel(stringResource(R.string.chat_send))
+                        }
                     }
                 }
             }
@@ -210,16 +235,23 @@ fun ChatScreen(
     }
 }
 
-/** Voice state and actions for the chat (phase 5). */
+private val CompactPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+
+/** A button label that stays readable with large system fonts: centred, wrapping instead of being cut. */
+@Composable
+private fun ButtonLabel(text: String) {
+    Text(text = text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+}
+
 /** Ways to add a picture to the question besides the floating button. */
 enum class AttachSource { CAMERA, IMAGE, PDF }
 
 @Composable
-private fun AttachButton(onAttach: (AttachSource) -> Unit) {
+private fun AttachButton(onAttach: (AttachSource) -> Unit, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.import_attach))
+    Box(modifier = modifier) {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), contentPadding = CompactPadding) {
+            ButtonLabel(stringResource(R.string.import_attach))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             listOf(
@@ -239,6 +271,7 @@ private fun AttachButton(onAttach: (AttachSource) -> Unit) {
     }
 }
 
+/** Voice state and actions for the chat (phase 5). */
 class VoiceUi(
     val available: Boolean,
     val dictation: DictationState,
@@ -254,11 +287,8 @@ class VoiceUi(
 @Composable
 private fun ConversationBanner(voice: VoiceUi) {
     Card(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        // Text above, buttons below, so large fonts cannot squeeze the text to a sliver.
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             val listening = voice.dictation as? DictationState.Listening
             Text(
                 text = when (voice.conversation) {
@@ -270,15 +300,17 @@ private fun ConversationBanner(voice: VoiceUi) {
                 },
                 style = MaterialTheme.typography.titleMedium,
                 color = if (voice.conversation == ConversationState.LISTENING) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
             )
-            if (voice.conversation == ConversationState.PAUSED) {
-                Button(onClick = voice.onConversationResume, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.voice_talk))
+            Spacer(Modifier.height(12.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (voice.conversation == ConversationState.PAUSED) {
+                    Button(onClick = voice.onConversationResume, modifier = Modifier.weight(1f).heightIn(min = 56.dp), contentPadding = CompactPadding) {
+                        ButtonLabel(stringResource(R.string.voice_talk))
+                    }
                 }
-            }
-            OutlinedButton(onClick = voice.onConversationToggle, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.chat_stop))
+                OutlinedButton(onClick = voice.onConversationToggle, modifier = Modifier.weight(1f).heightIn(min = 56.dp), contentPadding = CompactPadding) {
+                    ButtonLabel(stringResource(R.string.chat_stop))
+                }
             }
         }
     }
