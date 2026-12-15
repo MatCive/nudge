@@ -19,13 +19,13 @@
     <string name="pin_locked">Too many attempts. Try again in %1$d seconds.</string>
     <string name="pin_mismatch">The two PINs don\'t match.</string>
     <string name="pin_invalid">The PIN must have %1$d to %2$d digits.</string>
-    <string name="pin_forgot">Forgot the PIN? In Android Settings → Apps → Nudge → Storage, clear the data: the profile and the tutor connection are reset too.</string>
+    <string name="pin_forgot">Forgot the PIN? In Android Settings → Apps → Ipazia → Storage, clear the data: the profile and the tutor connection are reset too.</string>
     <string name="parent_pin_title">PIN</string>
     <string name="parent_change_pin">Change PIN</string>
 
     <!-- Consent -->
     <string name="parent_consent_title">Consent</string>
-    <string name="parent_consent_body">As a parent, I agree that my child\'s questions, the images they send and the profile below are sent to an AI service (Anthropic\'s Claude, or the service chosen on the Nudge admin page) through the Nudge server to give study help. The server does not keep the content. Nothing is used to train AI models.</string>
+    <string name="parent_consent_body">As a parent, I agree that my child\'s questions, the images they send and the profile below are sent to an AI service (Anthropic\'s Claude, or the service chosen on the Ipazia admin page) through the Ipazia server to give study help. The server does not keep the content. Nothing is used to train AI models.</string>
     <string name="parent_consent_required">Without consent the tutor doesn\'t answer.</string>
 
     <!-- Student -->

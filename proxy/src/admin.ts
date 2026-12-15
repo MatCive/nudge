@@ -28,7 +28,7 @@ export function previousMonth(month: string): string {
   return d.toISOString().slice(0, 7);
 }
 
-/** Link that opens Nudge on the tablet and pairs it (Chrome and Samsung Internet). */
+/** Link that opens Ipazia on the tablet and pairs it (Chrome and Samsung Internet). */
 export function pairingLink(origin: string, code: string): string {
   const query = `server=${encodeURIComponent(origin)}&code=${encodeURIComponent(code)}`;
   return `intent://pair?${query}#Intent;scheme=nudge;package=app.nudge.tutor;end`;

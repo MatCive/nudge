@@ -3,11 +3,11 @@
     <!-- Aggiornamenti dall'app -->
     <string name="update_check">Cerca aggiornamenti</string>
     <string name="update_checking">Cerco aggiornamenti…</string>
-    <string name="update_up_to_date">Nudge è aggiornata</string>
+    <string name="update_up_to_date">Ipazia è aggiornata</string>
     <string name="update_available_title">Nuova versione disponibile: %1$s</string>
     <string name="update_install">Scarica e installa</string>
     <string name="update_downloading">Download in corso… %1$d%%</string>
-    <string name="update_installing">Android sta installando l\'aggiornamento. Se te lo chiede, tocca Aggiorna. Al termine Nudge si chiude da sola: poi riaprila.</string>
+    <string name="update_installing">Android sta installando l\'aggiornamento. Se te lo chiede, tocca Aggiorna. Al termine Ipazia si chiude da sola: poi riaprila.</string>
     <string name="update_install_again">Mostra di nuovo la richiesta</string>
     <string name="update_permission_body">Per installare gli aggiornamenti Android chiede il tuo consenso una volta sola: tocca il pulsante qui sotto, attiva \"Consenti da questa fonte\", poi torna indietro con il tasto Indietro.</string>
     <string name="update_permission_button">Consenti gli aggiornamenti</string>

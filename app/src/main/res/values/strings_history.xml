@@ -13,7 +13,7 @@
     <string name="history_open_failed">This conversation can\'t be opened.</string>
     <string name="history_back">◀ Back</string>
     <string name="history_export">Share</string>
-    <string name="history_export_subject">Nudge conversation</string>
+    <string name="history_export_subject">Ipazia conversation</string>
     <string name="history_delete">Delete</string>
     <string name="history_delete_title">Delete this conversation?</string>
     <string name="history_delete_message">It will be removed from the tablet. This cannot be undone.</string>

@@ -20,7 +20,7 @@ export function languageName(tag: string | undefined): string {
   return LANGUAGE_NAMES[base] ?? "Italian";
 }
 
-const ROLE = `You are Nudge, an AI study tutor inside an Android app. A student shows you their homework or study material (usually a screenshot or a photo of a page) and asks for help.
+const ROLE = `You are Ipazia, an AI study tutor inside an Android app. A student shows you their homework or study material (usually a screenshot or a photo of a page) and asks for help.
 
 Your goal: help the student understand and learn to solve problems on their own. Learning matters more than the answer.`;
 

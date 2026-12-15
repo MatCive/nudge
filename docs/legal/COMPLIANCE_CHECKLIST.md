@@ -1,17 +1,17 @@
 # Privacy, minors and terms: checklist for professional review (issue #32)
 
 **Status: draft by the developer, not legal advice.** Everything here must be checked by a
-lawyer / privacy professional before Nudge is offered to anyone outside the family.
+lawyer / privacy professional before Ipazia is offered to anyone outside the family.
 
-## What data Nudge handles
+## What data Ipazia handles
 
 | Data | Where | Kept | Who sees it |
 | --- | --- | --- | --- |
 | Student profile (nickname, birth year, school, subjects, notes, preferences) | Tablet (private app storage) | Until changed or app removed | Parent (PIN area). Sent to the proxy with each question **without** real name or birth date (age only). |
 | Questions, pictures, answers | Tablet history, encrypted (Android Keystore) | Parent's choice: 30/90/365 days or until deleted; history can be turned off | Student (reopen), parent (search, export, delete) |
-| Same, in transit | Nudge proxy (Cloudflare Workers, EU D1 for metadata) → AI provider | Proxy keeps **no content**, only token counts and cost per tablet | AI provider processes it to answer |
+| Same, in transit | Ipazia proxy (Cloudflare Workers, EU D1 for metadata) → AI provider | Proxy keeps **no content**, only token counts and cost per tablet | AI provider processes it to answer |
 | Device record | Proxy D1 (EU) | Until revoked | Admin (parent) |
-| Voice | Android speech service (on-device when available) | Not kept by Nudge | — |
+| Voice | Android speech service (on-device when available) | Not kept by Ipazia | — |
 
 AI provider: Anthropic API (commercial terms: inputs/outputs are not used for training by
 default; retention per Anthropic's commercial data retention policy). A second provider can be
@@ -20,7 +20,7 @@ chosen by the admin: it must have equivalent terms.
 ## Points to verify
 
 ### GDPR and Italian law
-- [ ] **Age of digital consent in Italy: 14** (art. 2-quinquies Codice privacy). Nudge targets 14+, but
+- [ ] **Age of digital consent in Italy: 14** (art. 2-quinquies Codice privacy). Ipazia targets 14+, but
       setup and consent are done by the parent anyway. Decide whether to also ask the
       student's own acknowledgement at 14+.
 - [ ] Legal basis: consent of the parent / student (art. 6(1)(a), art. 8) vs contract.
@@ -39,13 +39,13 @@ chosen by the admin: it must have equivalent terms.
 - [ ] Transparency: users must know they talk to an AI. Done in the chat's opening text and
       in the consent; check wording and placement.
 - [ ] Check whether an educational tutor for minors falls into a higher-risk category
-      (Annex III covers some education uses such as evaluating learning outcomes; Nudge
+      (Annex III covers some education uses such as evaluating learning outcomes; Ipazia
       does not grade, but confirm).
 
 ### Anthropic requirements for products serving minors
 Source: [Guidelines for organizations serving minors](https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors).
 
-| Requirement | Nudge today |
+| Requirement | Ipazia today |
 | --- | --- |
 | Age verification | Parent-managed setup behind a PIN; parent enters the birth year. No independent verification. |
 | Content moderation / filtering | System prompt: study topics only, minors' safety rules, crisis numbers (Telefono Azzurro 19696, 112); Claude's own safeguards. No separate filter yet. |

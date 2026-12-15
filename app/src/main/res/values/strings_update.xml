@@ -3,11 +3,11 @@
     <!-- In-app updates -->
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
-    <string name="update_up_to_date">Nudge is up to date</string>
+    <string name="update_up_to_date">Ipazia is up to date</string>
     <string name="update_available_title">New version available: %1$s</string>
     <string name="update_install">Download and install</string>
     <string name="update_downloading">Downloading… %1$d%%</string>
-    <string name="update_installing">Android is installing the update. If it asks, tap Update. Nudge closes by itself when it\'s done: then open it again.</string>
+    <string name="update_installing">Android is installing the update. If it asks, tap Update. Ipazia closes by itself when it\'s done: then open it again.</string>
     <string name="update_install_again">Show the prompt again</string>
     <string name="update_permission_body">To install updates, Android needs your OK once: tap the button below, turn on \"Allow from this source\", then come back with the Back button.</string>
     <string name="update_permission_button">Allow updates</string>

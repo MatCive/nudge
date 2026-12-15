@@ -1,6 +1,6 @@
 # Signed releases and Google Play (issue #34)
 
-Two ways to install Nudge:
+Two ways to install Ipazia:
 
 | | Test builds (today) | Play Store |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Actions → **Play Store build** → Run workflow. The artifact contains
 
 ## 4. Google Play Console (once)
 1. Create a developer account (one-time fee) on play.google.com/console.
-2. Create the app "Nudge", default language Italian, app (not game), free.
+2. Create the app "Ipazia", default language Italian, app (not game), free.
 3. **Play App Signing**: accept; the key above becomes the *upload key*.
 4. Testing → **Internal testing** (or Closed testing) → create a release, upload the `.aab`,
    add testers' Google accounts, share the opt-in link.

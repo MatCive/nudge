@@ -9,7 +9,7 @@ export const ADMIN_PAGE = /* html */ `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Nudge admin</title>
+<title>Ipazia admin</title>
 <style>
   :root { color-scheme: light dark; --accent: #3b6ea5; --bg2: rgba(127,127,127,.12); }
   body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 760px; padding: 16px; }
@@ -37,7 +37,7 @@ export const ADMIN_PAGE = /* html */ `<!doctype html>
 </style>
 </head>
 <body>
-<h1>Nudge</h1>
+<h1>Ipazia</h1>
 
 <section id="login">
   <h2 data-t="login.title"></h2>
@@ -151,8 +151,8 @@ const T = {
   "pair.button": ["Genera codice", "Create code"],
   "pair.expires": ["Scade alle", "Expires at"],
   "pair.onTablet": ["Se stai guardando questa pagina sul tablet da collegare, tocca:", "If you are on the tablet to connect, tap:"],
-  "pair.open": ["Collega Nudge su questo tablet", "Connect Nudge on this tablet"],
-  "pair.manual": ["Altrimenti, in Nudge apri «Collega al tutor» e inserisci questo indirizzo e il codice:", "Otherwise, in Nudge open “Connect to the tutor” and enter this address and the code:"],
+  "pair.open": ["Collega Ipazia su questo tablet", "Connect Ipazia on this tablet"],
+  "pair.manual": ["Altrimenti, in Ipazia apri «Collega al tutor» e inserisci questo indirizzo e il codice:", "Otherwise, in Ipazia open “Connect to the tutor” and enter this address and the code:"],
   "settings.title": ["Impostazioni", "Settings"],
   "settings.provider": ["Chi risponde", "Who answers"],
   "provider.claude": ["Claude (Anthropic)", "Claude (Anthropic)"],

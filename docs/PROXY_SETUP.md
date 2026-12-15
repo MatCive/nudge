@@ -12,7 +12,7 @@ Time needed: about 20 minutes. Do it on a computer (easier than on the tablet).
 
 1. Open <https://console.anthropic.com> and sign in.
 2. **Settings → Limits**: set a **monthly spend limit** (for example 35 USD). This is a hard
-   safety net on top of Nudge's own budget.
+   safety net on top of Ipazia's own budget.
 3. **Settings → API keys → Create key**. Name it `nudge-proxy`. Copy the key (it starts with
    `sk-ant-`) somewhere safe for a few minutes: you need it in step 3 and it is shown only once.
 
@@ -59,9 +59,9 @@ From now on, every change to `proxy/` merged into `main` is deployed automatical
 1. On the **tablet**, open the admin page in Chrome and sign in with the admin password.
 2. Under **Collega un tablet**, give it a name (for example *Tablet studio*) and tap
    **Genera codice**.
-3. Tap **Collega Nudge su questo tablet**: Nudge opens with the address and code filled in.
+3. Tap **Collega Ipazia su questo tablet**: Ipazia opens with the address and code filled in.
    Check the address and tap **Collega**.
-   - Alternatively, in Nudge tap **Collega al tutor** and type the address and the code.
+   - Alternatively, in Ipazia tap **Collega al tutor** and type the address and the code.
 4. The code works once, for 15 minutes.
 
 To disconnect a tablet (lost, or sold), tap **Scollega** next to it on the admin page.

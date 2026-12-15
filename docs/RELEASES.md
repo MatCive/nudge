@@ -1,6 +1,6 @@
 # Releases and in-app updates
 
-Nudge updates itself from inside the app: no need to download zip files from GitHub
+Ipazia updates itself from inside the app: no need to download zip files from GitHub
 Actions for every new build.
 
 ```
@@ -15,7 +15,7 @@ Actions ► "Publish release" ───────────┴──► Rele
 - The **"Publish release"** workflow (run by hand) takes the latest successful build of
   `main` and publishes it on this repository's
   [Releases page](https://github.com/MatCive/nudge/releases).
-- When Nudge opens (at most every 15 minutes) or when you tap **Check for updates**, it
+- When Ipazia opens (at most every 15 minutes) or when you tap **Check for updates**, it
   reads `latest.json` from the latest release. If the build number there is higher than
   the installed one, it shows **Download and install**.
 
@@ -32,7 +32,7 @@ The app installs an update only if:
 4. Android accepts it: Android refuses any update **signed with a different key**.
 
 There is no root or device-owner mode: Android always asks for a tap on **Update**
-(it may stop asking after the first update installed by Nudge itself).
+(it may stop asking after the first update installed by Ipazia itself).
 
 ### Signing key
 
@@ -43,7 +43,7 @@ build from a pull request, then go back to a release, without uninstalling.
 Because the repository is public, anyone can sign an APK with this key. The in-app updater
 is still safe (it only installs what is published on this repository's Releases page,
 which only the owner and the workflow can write), but a fake APK installed **by hand**
-could replace Nudge. Fine for a family prototype; before giving Nudge to other people
+could replace Ipazia. Fine for a family prototype; before giving Ipazia to other people
 (phase 9) it switches to a private release key kept only in GitHub secrets. That switch
 needs **one** manual uninstall and reinstall. The signed Play Store build is ready: see
 [PLAY_STORE.md](PLAY_STORE.md).

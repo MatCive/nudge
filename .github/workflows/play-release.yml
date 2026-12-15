@@ -1,6 +1,6 @@
 name: Play Store build
 
-# Builds the Play Store version of Nudge, signed with the private release key.
+# Builds the Play Store version of Ipazia, signed with the private release key.
 # How to run it: Actions -> Play Store build -> Run workflow (see docs/PLAY_STORE.md).
 # Output: an .aab to upload to Google Play Console (internal / closed testing) and an .apk.
 #

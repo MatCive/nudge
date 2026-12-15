@@ -1,7 +1,7 @@
-# Nudge
+# Ipazia
 
-Nudge is an Android app (phones and tablets) that gives students AI study support.
-A floating button stays on top of any app; tap it and Nudge captures the screen and
+Ipazia is an Android app (phones and tablets) that gives students AI study support.
+A floating button stays on top of any app; tap it and Ipazia captures the screen and
 acts as a tutor: it explains how to move forward with an exercise or goes deeper
 into the topic, by chat or by voice. It helps you understand and gives the solution
 only when asked.
@@ -9,7 +9,7 @@ only when asked.
 A parent sets up the app (student age, school type, rules) behind a PIN.
 The AI provider is pluggable; Claude is used first.
 
-> Status: **Phase 1 – Floating button**. A study session shows Nudge's floating button
+> Status: **Phase 1 – Floating button**. A study session shows Ipazia's floating button
 > over other apps; tapping it opens a placeholder panel (the tutor comes in later phases).
 
 ## Try it
