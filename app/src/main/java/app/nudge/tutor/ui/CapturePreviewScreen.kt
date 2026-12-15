@@ -57,6 +57,8 @@ fun CapturePreviewScreen(
     bitmap: Bitmap,
     crop: CropRect,
     stage: PreviewStage,
+    /** False for a photo, an imported image or a PDF page. */
+    fromScreen: Boolean,
     onDrag: (CropHandle, Float, Float) -> Unit,
     onWholeScreen: () -> Unit,
     onRetake: () -> Unit,
@@ -108,7 +110,7 @@ fun CapturePreviewScreen(
                     val preparing = stage is PreviewStage.Preparing
                     Header(
                         title = stringResource(R.string.preview_title),
-                        hint = stringResource(R.string.preview_hint),
+                        hint = stringResource(if (fromScreen) R.string.preview_hint else R.string.preview_hint_image),
                     )
                     Box(
                         modifier = Modifier
@@ -122,10 +124,10 @@ fun CapturePreviewScreen(
                     }
                     ButtonRow {
                         OutlinedButton(onClick = onRetake, enabled = !preparing, modifier = buttonSize) {
-                            Text(stringResource(R.string.preview_retake))
+                            Text(stringResource(if (fromScreen) R.string.preview_retake else R.string.preview_cancel))
                         }
                         TextButton(onClick = onWholeScreen, enabled = !preparing && !crop.isFull, modifier = buttonSize) {
-                            Text(stringResource(R.string.preview_whole_screen))
+                            Text(stringResource(if (fromScreen) R.string.preview_whole_screen else R.string.preview_whole_image))
                         }
                         Button(onClick = onUse, enabled = !preparing, modifier = buttonSize) {
                             Text(stringResource(R.string.preview_use))

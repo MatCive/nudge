@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -79,6 +81,7 @@ fun ChatScreen(
     onNewConversation: () -> Unit,
     onConnect: () -> Unit,
     onClose: () -> Unit,
+    onAttach: (AttachSource) -> Unit,
 ) {
     var input by rememberSaveable { mutableStateOf("") }
     var confirmNew by remember { mutableStateOf(false) }
@@ -158,6 +161,7 @@ fun ChatScreen(
                     },
                     maxLines = 5,
                 )
+                AttachButton(onAttach)
                 if (voice.available) {
                     val listening = voice.dictation is DictationState.Listening
                     OutlinedButton(
@@ -205,6 +209,34 @@ fun ChatScreen(
 }
 
 /** Voice state and actions for the chat (phase 5). */
+/** Ways to add a picture to the question besides the floating button. */
+enum class AttachSource { CAMERA, IMAGE, PDF }
+
+@Composable
+private fun AttachButton(onAttach: (AttachSource) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.import_attach))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            listOf(
+                AttachSource.CAMERA to R.string.import_camera,
+                AttachSource.IMAGE to R.string.import_image,
+                AttachSource.PDF to R.string.import_pdf,
+            ).forEach { (source, label) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    onClick = {
+                        open = false
+                        onAttach(source)
+                    },
+                )
+            }
+        }
+    }
+}
+
 class VoiceUi(
     val available: Boolean,
     val dictation: DictationState,
