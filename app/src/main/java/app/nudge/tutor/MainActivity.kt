@@ -22,7 +22,7 @@ import app.nudge.tutor.ui.HomeScreen
 import app.nudge.tutor.ui.UpdateSection
 import app.nudge.tutor.ui.theme.NudgeTheme
 import app.nudge.tutor.tutor.ChatActivity
-import app.nudge.tutor.tutor.ConnectActivity
+import app.nudge.tutor.parent.ParentActivity
 import app.nudge.tutor.tutor.ProxyStatus
 import app.nudge.tutor.tutor.TutorApi
 import app.nudge.tutor.tutor.TutorConfig
@@ -75,9 +75,10 @@ class MainActivity : ComponentActivity() {
                             connection = tutorConnection,
                             status = tutorStatus,
                             onOpenChat = { ChatActivity.open(this) },
-                            onConnect = { startActivity(Intent(this, ConnectActivity::class.java)) },
+                            onConnect = { startActivity(Intent(this, ParentActivity::class.java)) },
                         )
                     },
+                    onParentArea = { startActivity(Intent(this, ParentActivity::class.java)) },
                     footer = {
                         if (Updater.enabled) {
                             UpdateSection(

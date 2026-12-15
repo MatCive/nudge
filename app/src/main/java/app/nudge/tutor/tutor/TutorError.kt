@@ -3,6 +3,7 @@ package app.nudge.tutor.tutor
 /** Why the tutor could not answer, as something the UI can explain to a student. */
 enum class TutorError {
     NOT_CONNECTED,
+    NO_CONSENT,
     UNAUTHORIZED,
     BUDGET,
     DAILY_LIMIT,

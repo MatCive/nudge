@@ -45,10 +45,9 @@ describe("parseTutorRequest", () => {
   it("keeps valid profile fields and drops empty ones", () => {
     const r = parseTutorRequest({
       messages: [{ role: "user", text: "a" }],
-      profile: { age: 15, schoolYear: 2, subjects: ["Matematica", ""], notes: "", helpStyle: "explain" },
+      profile: { age: 15, schoolYear: 2, subjects: ["Matematica", ""], notes: "", helpLevel: "explain", tone: "weird", schoolLevel: "upper_secondary" },
     });
-    expect(r.profile).toMatchObject({ age: 15, schoolYear: 2, subjects: ["Matematica"], helpStyle: "explain" });
-    expect(r.profile?.notes).toBeUndefined();
+    expect(r.profile).toEqual({ age: 15, schoolYear: 2, subjects: ["Matematica"], helpLevel: "explain", schoolLevel: "upper_secondary" });
   });
 });
 
@@ -139,6 +138,29 @@ describe("prompt", () => {
     expect(languageName(undefined)).toBe("Italian");
     expect(languageName("en-GB")).toBe("English");
     expect(buildSystemPrompt(undefined, "it-IT")).toContain("Always answer in Italian");
+  });
+
+  it("changes with the profile", () => {
+    const hints = buildSystemPrompt({ helpLevel: "hints", age: 14, schoolLevel: "lower_secondary", schoolYear: 3 }, "it");
+    const explain = buildSystemPrompt({ helpLevel: "explain", age: 17, schoolLevel: "upper_secondary", schoolTrack: "liceo scientifico" }, "it");
+    expect(hints).toContain("hints only");
+    expect(hints).toContain("scuola media");
+    expect(explain).toContain("full explanations");
+    expect(explain).toContain("liceo scientifico");
+    expect(buildSystemPrompt(undefined, "it")).toContain("step by step");
+  });
+
+  it("includes minors' safety rules and support numbers", () => {
+    const p = buildSystemPrompt(undefined, "it");
+    expect(p).toContain("Telefono Azzurro 19696");
+    expect(p).toContain("You are an AI tutor");
+  });
+
+  it("adds learning support and parent notes", () => {
+    const p = buildSystemPrompt({ shortSentences: true, notes: "DSA: dislessia", nickname: "Ale" }, "it");
+    expect(p).toContain("short sentences");
+    expect(p).toContain("DSA: dislessia");
+    expect(p).toContain("call the student Ale");
   });
 
   it("is stable for the same input (prompt caching)", () => {

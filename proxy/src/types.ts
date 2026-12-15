@@ -11,26 +11,32 @@ export interface TutorMessage {
   images?: string[];
 }
 
-/** Student profile set by the parent (phase 4). Every field is optional. */
+export type SchoolLevel = "primary" | "lower_secondary" | "upper_secondary" | "university";
+/** hints: only hints and questions; guide: step by step (default); explain: fuller explanations. */
+export type HelpLevel = "hints" | "guide" | "explain";
+export type Tone = "friendly" | "calm" | "playful";
+
+/** Student profile set by the parent in the app (phase 4). Every field is optional. */
 export interface StudentProfile {
   /** First name or nickname the tutor may use. Never logged or stored by the proxy. */
   nickname?: string;
   /** Age in years. */
   age?: number;
-  /** School level, e.g. "middle", "high". */
-  schoolLevel?: string;
-  /** Year within the school level, e.g. 1..5 for Italian high school. */
+  schoolLevel?: SchoolLevel;
+  /** Free text: track or kind of school, e.g. "liceo scientifico". */
+  schoolTrack?: string;
+  /** Year within the school level, e.g. 1..5 for Italian upper secondary. */
   schoolYear?: number;
-  /** Free text: kind of school, e.g. "liceo scientifico". */
-  schoolType?: string;
   /** Subjects the student is studying. */
   subjects?: string[];
-  /** Free text notes from the parent: difficulties, learning needs, goals. */
-  notes?: string;
-  /** How much help: "guide" (default, hints and questions) or "explain" (fuller explanations). */
-  helpStyle?: "guide" | "explain";
   /** Answer language as BCP-47, e.g. "it". Defaults to the request locale. */
   language?: string;
+  tone?: Tone;
+  helpLevel?: HelpLevel;
+  /** Learning support: short sentences and simple words. */
+  shortSentences?: boolean;
+  /** Free text notes from the parent: difficulties, learning needs, goals. */
+  notes?: string;
 }
 
 export interface TutorRequest {

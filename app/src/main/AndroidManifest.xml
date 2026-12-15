@@ -88,6 +88,12 @@
                 <data android:scheme="nudge" android:host="pair" />
             </intent-filter>
         </activity>
+
+        <!-- Parent area behind the PIN. -->
+        <activity
+            android:name=".parent.ParentActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

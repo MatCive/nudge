@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.json.JSONObject
+import app.nudge.tutor.profile.ProfileStore
+import java.time.LocalDate
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 import kotlin.math.max
@@ -52,12 +53,6 @@ object ChatStore {
 
     /** Spend reported with the last answer. */
     val lastSpend: StateFlow<TutorOutcome.Done?> = mutableSpend.asStateFlow()
-
-    /**
-     * Supplies the student profile sent with each question (phase 4). Null = no profile.
-     * Called on the main thread.
-     */
-    var profileProvider: ((Context) -> JSONObject?)? = null
 
     fun setOpen(open: Boolean) {
         mutableOpen.value = open
@@ -115,12 +110,19 @@ object ChatStore {
         val appContext = context.applicationContext
         val connection = TutorConfig.load(appContext)
         val answerId = nextId++
-        if (connection == null) {
-            mutableMessages.update { it + ChatMessage(answerId, Role.TUTOR, "", state = MessageState.ERROR, error = TutorError.NOT_CONNECTED) }
+        val blocked = when {
+            connection == null -> TutorError.NOT_CONNECTED
+            !ProfileStore.hasConsent(appContext) -> TutorError.NO_CONSENT
+            !ProfileStore.canAsk(appContext) -> TutorError.DAILY_LIMIT
+            else -> null
+        }
+        if (connection == null || blocked != null) {
+            mutableMessages.update { it + ChatMessage(answerId, Role.TUTOR, "", state = MessageState.ERROR, error = blocked) }
             return
         }
+        ProfileStore.countQuestion(appContext)
         val turns = ConversationRules.toTurns(mutableMessages.value)
-        val profile = profileProvider?.invoke(appContext)
+        val profile = ProfileStore.load(appContext).toProxyJson(LocalDate.now().year)
         mutableMessages.update { it + ChatMessage(answerId, Role.TUTOR, "", state = MessageState.STREAMING) }
         mutableBusy.value = true
         job = scope.launch {

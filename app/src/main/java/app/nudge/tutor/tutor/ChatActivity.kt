@@ -8,6 +8,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.nudge.tutor.parent.ParentActivity
+import app.nudge.tutor.profile.ProfileStore
 import app.nudge.tutor.ui.ChatScreen
 import app.nudge.tutor.ui.theme.NudgeTheme
 
@@ -21,23 +23,28 @@ class ChatActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         TutorConfig.load(this)
+        ProfileStore.load(this)
         setContent {
             val messages by ChatStore.messages.collectAsState()
             val pending by ChatStore.pendingImages.collectAsState()
             val busy by ChatStore.busy.collectAsState()
             val connection by TutorConfig.connection.collectAsState()
+            val profile by ProfileStore.profile.collectAsState()
+            val consent by ProfileStore.consent.collectAsState()
             NudgeTheme {
                 ChatScreen(
                     messages = messages,
                     pendingImages = pending,
                     busy = busy,
                     connected = connection != null,
+                    setupDone = consent,
+                    largerText = profile.largerText,
                     onSend = { text -> ChatStore.send(this, text) },
                     onStop = ChatStore::stop,
                     onRetry = { ChatStore.retry(this) },
                     onRemoveImage = ChatStore::removePending,
                     onNewConversation = ChatStore::newConversation,
-                    onConnect = { startActivity(Intent(this, ConnectActivity::class.java)) },
+                    onConnect = { startActivity(Intent(this, ParentActivity::class.java)) },
                     onClose = { finish() },
                 )
             }

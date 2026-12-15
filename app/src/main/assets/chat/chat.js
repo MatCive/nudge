@@ -1,7 +1,7 @@
 /*
  * Renders the tutor conversation: Markdown (markdown-it) with formulas (KaTeX).
  * Called from Kotlin (ui/ChatScreen.kt):
- *   nudgeRender(json)          whole conversation: {empty, messages: [{id, role, text, thumbs, state, note}]}
+ *   nudgeRender(json)          whole conversation: {empty, textScale, messages: [{id, role, text, thumbs, state, note}]}
  *   nudgeUpdate(id, text, st)  one message while it streams
  * role: "student" | "tutor"; state: "streaming" | "done" | "error".
  */
@@ -85,6 +85,7 @@ function messageNode(m) {
 }
 
 window.nudgeRender = function (data) {
+  document.body.style.fontSize = 18 * (data.textScale || 1) + "px";
   const root = document.getElementById("messages");
   const nodes = data.messages.map(messageNode);
   if (nodes.length === 0 && data.empty) {

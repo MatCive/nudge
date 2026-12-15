@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,7 @@ fun HomeScreen(
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
     tutorSection: @Composable () -> Unit = {},
+    onParentArea: () -> Unit = {},
     footer: @Composable () -> Unit = {},
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -75,7 +77,9 @@ fun HomeScreen(
             } else {
                 PermissionCard(onOpenOverlaySettings)
             }
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(32.dp))
+            TextButton(onClick = onParentArea) { Text(stringResource(R.string.parent_open)) }
+            Spacer(Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.version_label, versionLabel),
                 style = MaterialTheme.typography.labelSmall,
