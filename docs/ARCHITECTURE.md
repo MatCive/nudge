@@ -84,6 +84,27 @@ bubble tap → capture → preview → "Ask the tutor"
 The proxy (`proxy/`, see its README) holds the API key, the tutor prompt, the model choice
 and the limits, and records token usage per device without storing content.
 
+## Parent area and student profile (phase 4)
+
+| Class | Role |
+| --- | --- |
+| `parent/ParentPin` + `PinHasher` | Parent PIN (4–8 digits) stored as PBKDF2-SHA256 hash; growing lockout after 5 wrong attempts; unlocked for 5 minutes of activity. |
+| `parent/ParentActivity` + `ui/ParentScreen` | Behind the PIN: consent, student profile, tutor style, support options, daily limit, proxy connection, PIN change. Changes save immediately. |
+| `profile/StudentProfile` + `ProfileStore` | The profile (nickname, age, school, subjects, language, tone, help level, notes…). Only `toProxyJson()` leaves the tablet: no real name, no birth date. |
+
+The proxy turns the profile into the student section of the system prompt (`proxy/src/prompt.ts`).
+
+## Voice (phase 5)
+
+| Class | Role |
+| --- | --- |
+| `voice/Dictation` | Speech to text with Android's `SpeechRecognizer`, on-device when available. Needs `RECORD_AUDIO`, asked the first time the student taps Speak. |
+| `voice/Speaker` | Reads answers with the tablet's text-to-speech engine, at the speed chosen by the parent. |
+| `voice/SpeechText` | Pure, unit-tested: turns Markdown and LaTeX into speakable Italian or English ("x al quadrato", "a fratto b"). |
+| `voice/VoiceController` | "Listen" buttons, automatic reading, and hands-free conversation: listen → send → read the answer → listen again; pauses after silence. |
+
+Leaving the chat stops the microphone and the voice.
+
 ## Conventions
 
 - All code, comments, identifiers, commits and issues are in **English**.

@@ -140,6 +140,22 @@ fun ParentScreen(
                 Section(stringResource(R.string.parent_support_title)) {
                     SwitchRow(stringResource(R.string.parent_larger_text), profile.largerText) { onProfileChange(profile.copy(largerText = it)) }
                     SwitchRow(stringResource(R.string.parent_short_sentences), profile.shortSentences) { onProfileChange(profile.copy(shortSentences = it)) }
+                    SwitchRow(stringResource(R.string.parent_auto_read), profile.autoReadAloud) { onProfileChange(profile.copy(autoReadAloud = it)) }
+                    Label(stringResource(R.string.parent_speech_rate))
+                    Choices(
+                        options = listOf(0.8f, 1.0f, 1.25f),
+                        selected = profile.speechRate,
+                        label = {
+                            stringResource(
+                                when (it) {
+                                    0.8f -> R.string.speech_rate_slow
+                                    1.25f -> R.string.speech_rate_fast
+                                    else -> R.string.speech_rate_normal
+                                },
+                            )
+                        },
+                        onSelect = { onProfileChange(profile.copy(speechRate = it)) },
+                    )
                 }
 
                 Section(stringResource(R.string.parent_limits_title)) {

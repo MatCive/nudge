@@ -3,6 +3,8 @@
  * Called from Kotlin (ui/ChatScreen.kt):
  *   nudgeRender(json)          whole conversation: {empty, textScale, messages: [{id, role, text, thumbs, state, note}]}
  *   nudgeUpdate(id, text, st)  one message while it streams
+ *   nudgeSpeaking(id)          which message is being read aloud (null = none)
+ * Tapping "Listen" calls NudgeBridge.read(id) in Kotlin.
  * role: "student" | "tutor"; state: "streaming" | "done" | "error".
  */
 "use strict";
@@ -75,6 +77,13 @@ function messageNode(m) {
   body.className = "body";
   body.innerHTML = bodyHtml(m.role, m.text, m.state);
   node.append(body);
+  if (m.role === "tutor" && m.state === "done" && m.text.trim() !== "" && window.NudgeBridge) {
+    const listen = document.createElement("button");
+    listen.className = "listen";
+    listen.dataset.id = String(m.id);
+    listen.onclick = () => window.NudgeBridge.read(String(m.id));
+    node.append(listen);
+  }
   if (m.note) {
     const note = document.createElement("div");
     note.className = "note";
@@ -95,7 +104,18 @@ window.nudgeRender = function (data) {
     nodes.push(empty);
   }
   root.replaceChildren(...nodes);
+  labels = { listen: data.listenLabel || "Listen", stop: data.stopLabel || "Stop" };
+  window.nudgeSpeaking(data.speakingId === undefined ? null : data.speakingId);
   scrollToBottom();
+};
+
+let labels = { listen: "Listen", stop: "Stop" };
+window.nudgeSpeaking = function (id) {
+  document.querySelectorAll("button.listen").forEach((b) => {
+    const on = id !== null && b.dataset.id === String(id);
+    b.textContent = on ? "■ " + labels.stop : "🔊 " + labels.listen;
+    b.classList.toggle("on", on);
+  });
 };
 
 let pending = null;
