@@ -3,7 +3,7 @@ package app.nudge.tutor.tutor
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import app.nudge.tutor.language.NudgeActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  * Opened from the main screen, or by the admin page's link (nudge://pair?server=…&code=…):
  * the link only fills in the fields, the person still has to confirm. Behind the parent PIN.
  */
-class ConnectActivity : ComponentActivity() {
+class ConnectActivity : NudgeActivity() {
 
     private var ui by mutableStateOf(ConnectUiState())
 

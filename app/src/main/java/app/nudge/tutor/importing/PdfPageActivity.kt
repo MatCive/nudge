@@ -5,7 +5,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import app.nudge.tutor.language.NudgeActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
@@ -30,7 +30,7 @@ import java.io.File
  * Lets the student choose one page of a PDF (copied into the cache by the chat), then hands
  * it to the crop preview like a screen capture.
  */
-class PdfPageActivity : ComponentActivity() {
+class PdfPageActivity : NudgeActivity() {
     // PdfRenderer is not thread-safe: one page at a time, on one thread.
     private val pdfThread = Dispatchers.IO.limitedParallelism(1)
     private var document: PdfDocument? = null

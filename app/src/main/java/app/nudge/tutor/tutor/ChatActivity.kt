@@ -8,7 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import app.nudge.tutor.language.NudgeActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
  * The conversation with the tutor. Opens over the app the student is studying in (own task);
  * closing it brings them back there, with the floating button ready for the next exercise.
  */
-class ChatActivity : ComponentActivity() {
+class ChatActivity : NudgeActivity() {
 
     /** What to do once the microphone permission is granted. */
     private var afterPermission: (() -> Unit)? = null

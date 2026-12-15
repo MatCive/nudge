@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.nudge.tutor.R
+import app.nudge.tutor.language.AppLanguage
 import app.nudge.tutor.parent.PinHasher
 import app.nudge.tutor.profile.HelpLevel
 import app.nudge.tutor.profile.SchoolLevel
@@ -59,6 +60,8 @@ fun ParentScreen(
     onConnection: () -> Unit,
     onChangePin: (String) -> Unit,
     onOpenHistory: () -> Unit,
+    appLanguage: String,
+    onAppLanguage: (String) -> Unit,
     onClose: () -> Unit,
     extraSections: @Composable () -> Unit = {},
 ) {
@@ -189,6 +192,22 @@ fun ParentScreen(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     OutlinedButton(onClick = onConnection) { Text(stringResource(R.string.tutor_card_connection)) }
+                }
+
+                Section(stringResource(R.string.app_language_title)) {
+                    Choices(
+                        options = AppLanguage.CHOICES,
+                        selected = appLanguage,
+                        label = { tag ->
+                            when (tag) {
+                                "it" -> "Italiano"
+                                "en" -> "English"
+                                else -> stringResource(R.string.app_language_system)
+                            }
+                        },
+                        onSelect = onAppLanguage,
+                    )
+                    Text(stringResource(R.string.app_language_hint), style = MaterialTheme.typography.bodySmall)
                 }
 
                 Section(stringResource(R.string.parent_pin_title)) {

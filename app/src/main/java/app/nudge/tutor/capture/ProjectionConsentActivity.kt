@@ -5,7 +5,7 @@ import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.os.Bundle
 import android.util.Log
-import androidx.activity.ComponentActivity
+import app.nudge.tutor.language.NudgeActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import app.nudge.tutor.overlay.OverlayService
 import app.nudge.tutor.overlay.SessionState
@@ -16,7 +16,7 @@ import app.nudge.tutor.overlay.StudySession
  * lets an activity show it; the overlay service starts this one and gets the answer back.
  * It runs in its own task, so when it closes the student is back in the app they were using.
  */
-class ProjectionConsentActivity : ComponentActivity() {
+class ProjectionConsentActivity : NudgeActivity() {
 
     private val consent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (StudySession.state.value != SessionState.STOPPED) {
