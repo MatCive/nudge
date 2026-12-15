@@ -89,15 +89,31 @@ jobs:
           test -n "$id"
           sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.jsonc
 
-      - name: Deploy with secrets
+      # Two separate steps, so a failure says whether the code or the secrets could not be
+      # uploaded. pipefail: without it a wrangler error hidden behind `tee` looked green.
+      - name: Deploy the Worker
         if: steps.secrets.outputs.ready == 'true'
         run: |
+          set -o pipefail
+          npx wrangler deploy | tee "$RUNNER_TEMP/deploy.log"
+
+      - name: Set the Worker secrets
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          set -o pipefail
           secrets="$RUNNER_TEMP/secrets.json"
+          trap 'rm -f "$secrets"' EXIT
           jq -n --arg a "$ANTHROPIC_API_KEY" --arg p "$ADMIN_PASSWORD" \
             '{ANTHROPIC_API_KEY: $a, ADMIN_PASSWORD: $p}' > "$secrets"
-          npx wrangler deploy --secrets-file "$secrets" | tee "$RUNNER_TEMP/deploy.log"
-          rm -f "$secrets"
-          url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -n1)"
+          npx wrangler secret bulk "$secrets"
+
+      - name: Show the address
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -n1 || true)"
+          if [ -z "$url" ]; then
+            echo "::warning::Deployed, but no workers.dev address was printed. In the Cloudflare dashboard open Workers & Pages, nudge-proxy, Settings, Domains & Routes and enable workers.dev."
+          fi
           {
             echo "### Proxy deployed"
             echo ""
