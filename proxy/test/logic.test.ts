@@ -128,7 +128,7 @@ describe("pairing and tokens", () => {
 
   it("builds an intent link for the app", () => {
     expect(pairingLink("https://x.workers.dev", "AB12-CD34")).toBe(
-      "intent://pair?server=https%3A%2F%2Fx.workers.dev&code=AB12-CD34#Intent;scheme=nudge;package=app.nudge.tutor;end",
+      "intent://pair?server=https%3A%2F%2Fx.workers.dev&code=AB12-CD34#Intent;scheme=nudge;end",
     );
   });
 });

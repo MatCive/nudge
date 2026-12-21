@@ -8,9 +8,12 @@ Two ways to install Ipazia:
 | Signed with | shared debug key (public) | **private upload key** (GitHub secrets only) |
 | Updates | in-app updater (docs/RELEASES.md) | Google Play |
 | Install permissions | yes (updater) | removed (`app/src/release/AndroidManifest.xml`) |
+| Package name | `app.nudge.tutor` ("Ipazia test") | `app.ipazia.tutor` ("Ipazia") |
 
-The two are signed differently: going from a test build to the Play version needs **one
-uninstall** (the history on the tablet is lost; export what matters first).
+The two are **separate apps** (different package names and keys), so they can be installed side
+by side. History, profile and pairing are not shared: set up the Play version from scratch, and
+uninstall "Ipazia test" when you no longer need it (export the history first if it matters).
+The package name `app.ipazia.tutor` is permanent once the first bundle is uploaded to Play.
 
 ## 1. Create the upload key (once, on a computer with Java)
 

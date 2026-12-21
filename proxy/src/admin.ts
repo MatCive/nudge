@@ -28,10 +28,14 @@ export function previousMonth(month: string): string {
   return d.toISOString().slice(0, 7);
 }
 
-/** Link that opens Ipazia on the tablet and pairs it (Chrome and Samsung Internet). */
+/**
+ * Link that opens Ipazia on the tablet and pairs it (Chrome and Samsung Internet).
+ * No package in the link: both the test build (app.nudge.tutor) and the Play build
+ * (app.ipazia.tutor) handle nudge://pair, and Android lets the user pick if both are installed.
+ */
 export function pairingLink(origin: string, code: string): string {
   const query = `server=${encodeURIComponent(origin)}&code=${encodeURIComponent(code)}`;
-  return `intent://pair?${query}#Intent;scheme=nudge;package=app.nudge.tutor;end`;
+  return `intent://pair?${query}#Intent;scheme=nudge;end`;
 }
 
 async function isAdmin(request: Request, env: AdminEnv): Promise<boolean> {

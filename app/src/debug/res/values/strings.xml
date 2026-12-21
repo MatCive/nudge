@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test builds can sit next to the Play version: give them a different launcher name. -->
+<resources>
+    <string name="app_name" translatable="false">Ipazia test</string>
+</resources>
