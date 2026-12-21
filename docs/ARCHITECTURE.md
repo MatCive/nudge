@@ -145,7 +145,8 @@ unchanged. Setup and the two local-model spikes: [LOCAL_MODELS.md](LOCAL_MODELS.
 - Every user-facing text lives in Android string resources:
   `values/strings.xml` is English (the default) and `values-it/strings.xml` is Italian.
   The app follows the device language; Android 13+ also lets you choose it per app.
-- Package / application id: `app.nudge.tutor`.
+- Application id: `app.nudge.tutor` for test builds (debug, in-app updates), `app.ipazia.tutor`
+  for the Play Store build (release). Code package / namespace stays `app.nudge.tutor`.
 - minSdk 29 (Android 10), targetSdk 36 (Android 16), compileSdk 37.2 (required by current Compose libraries).
 - Build: Gradle wrapper, version catalog in `gradle/libs.versions.toml`,
   Android Gradle plugin 9 with built-in Kotlin.

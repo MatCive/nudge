@@ -89,6 +89,15 @@ android {
     }
 }
 
+// The Play Store build has its own application id (Ipazia's final name), fixed for ever once
+// uploaded. Test builds keep app.nudge.tutor so devices that already have them still update in
+// place; the two can be installed side by side (the test one is labelled "Ipazia test").
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.applicationId.set("app.ipazia.tutor")
+    }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
